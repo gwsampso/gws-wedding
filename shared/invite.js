@@ -26,6 +26,9 @@ window.Invite = (() => {
     return new TextDecoder().decode(Uint8Array.from(atob(s), c => c.charCodeAt(0)));
   };
   const tidy = s => String(s || "").trim().replace(/\s+/g, " ");
+  // For comparing names only: ignores capitals, accents, spaces and punctuation, so "Rachel O'Dwyer",
+  // "rachel o’dwyer" and "Rachel ODwyer" all match, as do "Mel van der Pleog" and "Mel Van-der-Pleog".
+  const nameKey = s => String(s || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]/g, "");
 
   function greetingFor(names) {
     const firsts = names.map(n => tidy(n).split(" ")[0]).filter(Boolean);
@@ -68,13 +71,11 @@ window.Invite = (() => {
           <fieldset class="rsvp-guest">
             <legend>${invited ? "Guest" : i === 0 ? "Guest one" : "Guest two <span>if replying for two</span>"}</legend>
             <div class="rsvp-field"><label for="rs-n${i}">Name</label>
-              <input id="rs-n${i}" class="rsvp-name" type="text" value="${esc(name)}" autocomplete="${i === 0 ? "name" : "off"}" autocapitalize="words"></div>
+              <input id="rs-n${i}" class="rsvp-name" type="text" value="${esc(name)}" placeholder="First and last name" autocomplete="${i === 0 ? "name" : "off"}" autocapitalize="words"></div>
             <div class="rsvp-field"><label for="rs-d${i}">Dietary requirements</label>
               <input id="rs-d${i}" class="rsvp-diet" type="text" autocomplete="off" placeholder="${i === 0 ? "Allergies, vegetarian, anything we should know" : ""}"></div>
           </fieldset>`).join("")}
         ${invited && invited.length > 1 ? `<p class="rsvp-hint">If someone can't make it, just clear their name.</p>` : ""}
-        <div class="rsvp-field rsvp-note"><label for="rs-note">A note for us <span>optional</span></label>
-          <textarea id="rs-note" rows="2"></textarea></div>
         <input class="rsvp-hp" type="text" tabindex="-1" autocomplete="off" aria-hidden="true">
         <div class="rsvp-actions">
           <button class="rsvp-send" type="submit">Send reply</button>
@@ -101,10 +102,17 @@ window.Invite = (() => {
         people[0].input.setAttribute("aria-invalid", "true"); people[0].input.focus();
         return say("Please enter at least one name.", true);
       }
-      const halfName = coming.find(p => p.name.split(" ").length < 2);
-      if (halfName && !invited) {
-        halfName.input.setAttribute("aria-invalid", "true"); halfName.input.focus();
-        return say("Please enter a first and last name.", true);
+      // Every name needs a surname of at least two letters, so "Tim" or "Tim M" can be told apart.
+      for (const p of coming) {
+        const parts = p.name.split(" ").filter(w => nameKey(w));
+        const first = parts[0] ? parts[0].charAt(0).toUpperCase() + parts[0].slice(1) : "";
+        let msg = "";
+        if (parts.length < 2) msg = `Thanks${first ? " " + first : ""}! We have a few guests with the same first name, so please add your surname too.`;
+        else if (nameKey(parts[parts.length - 1]).length < 2) msg = `Thanks${first ? " " + first : ""}! Please write your surname in full, so we know it's you.`;
+        if (msg) {
+          p.input.setAttribute("aria-invalid", "true"); p.input.focus();
+          return say(msg, true);
+        }
       }
 
       const names = coming.map(p => p.name);
@@ -117,11 +125,10 @@ window.Invite = (() => {
         payload[`Guest ${i + 1}`] = p.name;
         payload[`Guest ${i + 1} dietaries`] = p.diet || "None";
       });
-      const note = tidy(form.querySelector("#rs-note").value);
-      payload["Note"] = note || "None";
       if (invited) {
-        const dropped = invited.filter(n => !names.includes(n));
-        const added = names.filter(n => !invited.includes(n));
+        const sent = names.map(nameKey), expected = invited.map(nameKey);
+        const dropped = invited.filter(n => !sent.includes(nameKey(n)));
+        const added = names.filter(n => !expected.includes(nameKey(n)));
         payload["Invitation"] = invited.join(", ");
         payload["Guest list check"] = !dropped.length && !added.length ? "Replied as invited"
           : "CHECK: " + [dropped.length && "not coming: " + dropped.join(", "), added.length && "name changed or added: " + added.join(", ")].filter(Boolean).join("; ");

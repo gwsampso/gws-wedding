@@ -188,7 +188,7 @@ h1 em{font-style:italic;padding:0 .04em}
 .rsvp-form{display:grid;gap:1.4rem;margin-top:.4rem}
 .rsvp-guest{border:0;margin:0;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:.9rem 1.25rem;min-width:0}
 .rsvp-guest legend{padding:0;margin-bottom:.8rem;font:500 .68rem/1 var(--body);letter-spacing:.3em;text-transform:uppercase;color:var(--pear)}
-.rsvp-guest legend span,.rsvp-note label span{letter-spacing:.06em;text-transform:none;font-weight:300;font-size:.82rem;margin-left:.4rem;opacity:.8}
+.rsvp-guest legend span{letter-spacing:.06em;text-transform:none;font-weight:300;font-size:.82rem;margin-left:.4rem;opacity:.8}
 .rsvp-field{display:grid;gap:.1rem;min-width:0}
 .rsvp-field label{font:500 .64rem/1.4 var(--body);letter-spacing:.2em;text-transform:uppercase;opacity:.75}
 .rsvp-form input,.rsvp-form textarea{width:100%;background:transparent;border:0;border-bottom:1px solid var(--line);border-radius:0;
@@ -213,6 +213,24 @@ h1 em{font-style:italic;padding:0 .04em}
   font:500 .62rem/1.6 var(--body);letter-spacing:.26em;text-transform:uppercase;color:var(--pear)}
 @media (max-width:520px){
   .rsvp-guest{grid-template-columns:1fr}
+  /* Phones: a tighter RSVP panel, so the Send reply button sits on screen in Safari without scrolling. */
+  .rsvp .content{justify-content:flex-start;padding-top:5.2rem;gap:.75rem}
+  .rsvp h2{font-size:2rem;line-height:1.05}
+  .rsvp .fine{font-size:.85rem;line-height:1.5}
+  .rsvp-form{gap:1rem;margin-top:.1rem}
+  .rsvp-guest{gap:.45rem}
+  .rsvp-guest legend{margin-bottom:.35rem}
+  .rsvp-form input{padding:.25rem 0 .35rem}
+  .rsvp-hint{margin-top:-.4rem;font-size:.82rem}
+  .rsvp-actions{gap:.6rem 1.2rem}
+  .rsvp-send{padding:.9rem 2.2rem}
+}
+@media (max-width:520px) and (max-height:620px){
+  /* Small phones such as the iPhone SE: drop the RSVP label above the heading and tighten further. */
+  .rsvp .content > .eyebrow{display:none}
+  .rsvp .content{gap:.6rem}
+  .rsvp h2{font-size:1.75rem}
+  .rsvp-form{gap:.8rem}
 }
 
 /* ---------- Section transitions (only once script is running) ---------- */
