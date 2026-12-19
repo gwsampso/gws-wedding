@@ -115,10 +115,12 @@ p{margin:0}
 .hero .content{align-items:center;text-align:center;gap:.9rem;max-width:none;padding-top:4rem;padding-bottom:5.2rem}
 .hero{background:#90a357 url(img/felt.jpg) center/420px}
 .hero::before{background:radial-gradient(120% 90% at 38% 22%,rgba(255,255,215,.09),rgba(40,52,0,.16) 85%);opacity:1;z-index:2}
-.mono{display:block;flex:none;height:min(44vh,74vw);width:auto;aspect-ratio:910/780;margin:-1.5rem 0 -1.2rem;
+.mono{display:block;flex:none;height:min(38vh,66vw);width:auto;aspect-ratio:756/657;margin:0 0 .6rem;
+  filter:drop-shadow(-1px -1px 1.5px rgba(40,52,0,.4)) drop-shadow(1px 1.5px 0 rgba(226,240,160,.3));
   -webkit-user-select:none;user-select:none;pointer-events:none}
 .js .mono{animation:press 2.4s var(--ease) .15s both}
 @keyframes press{from{opacity:0}}
+.hero .content,.hero .cue{color:var(--cream);text-shadow:0 1px 2px rgba(40,52,0,.35)}
 h1{font-size:clamp(2.1rem,8.4vw,3.4rem);line-height:1.05}
 h1 em{font-style:italic;padding:0 .04em}
 .hero .invite{font-family:var(--display);font-style:italic;font-size:clamp(1.05rem,3.6vw,1.3rem);line-height:1.3}
@@ -245,9 +247,9 @@ h1 em{font-style:italic;padding:0 .04em}
   <!-- 1. Welcome -->
   <section class="panel felt hero" id="welcome" data-title="Welcome" data-tone="dark">
     <div class="content">
-      <!-- The monogram is Rachel's own pressed-felt artwork (img/monogram.webp), with its edges
-           feathered so it melts into the matching felt background (img/felt.jpg). -->
-      <img class="mono" src="img/monogram.webp" width="910" height="780" alt="R &amp; G" fetchpriority="high">
+      <!-- The monogram is Rachel's own artwork with a transparent background (img/monogram.webp),
+           sitting on a felt texture made from the same artwork (img/felt.jpg). -->
+      <img class="mono" src="img/monogram.webp" width="756" height="657" alt="R &amp; G" fetchpriority="high">
       <p class="eyebrow reveal" style="--d:2">Together with their families</p>
       <h1 class="reveal" style="--d:3">Rachel <em>&amp;</em> Glenn</h1>
       <p class="invite reveal" style="--d:4">invite you to celebrate their marriage</p>
