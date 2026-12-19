@@ -55,24 +55,25 @@ GitHub Pages serves the repository's `main` branch. Any change merged into `main
 
 ## Printed invitation (`invite/`)
 
-A two-sided printed card for posting, in the same green felt as the website's opening panel, shaped like a greeting card.
+A two-sided 5 × 7 inch card for posting, in the same green felt as the website's opening panel.
 
-- **Front:** the R & G, names, date and venue, with "Details & RSVP overleaf" at the bottom.
+- **Front:** the R & G pressed into the felt, names, date and venue, with "Details & RSVP overleaf" at the bottom.
 - **Back:** plain felt with "More details & RSVP", a QR code that opens the website, and the web address for anyone who can't scan.
+- **Size:** 127 × 178 mm (5 × 7 inch), trimmed from a 133 × 184 mm file that includes 3 mm bleed on every side.
 
-| Size | Card (trimmed) | File, with bleed | For |
-|---|---|---|---|
-| A5 | 148 × 210 mm | 158 × 220 mm | Officeworks invitations (closest to 5 × 7, a little larger) |
-| A6 | 105 × 148 mm | 115 × 158 mm | Officeworks invitations (smaller, postcard size) |
-| 5 × 7 | 127 × 178 mm | 133 × 184 mm | Printers that offer 5 × 7 inch cards |
+There are three versions to choose from:
 
-All three are the same shape, so the design is identical, just scaled.
+| File | Version |
+|---|---|
+| `invite/rachel-glenn-invitation-5x7.pdf` | Original |
+| `invite/rachel-glenn-invitation-5x7-deeper-press.pdf` | The R & G pressed in a little deeper |
+| `invite/rachel-glenn-invitation-5x7-deeper-press-border.pdf` | Deeper press, plus a fine dashed border on both sides, 5 mm in from the edge |
 
-- **Files to print:** `invite/rachel-glenn-invitation-A5.pdf`, `-A6.pdf` and `-5x7.pdf`. Each has two pages: page 1 is the front, page 2 the back. Print double-sided. The PDFs contain no shadows or transparency, because Officeworks' preview turned an earlier version's text shadows into dark boxes.
-- **Source:** `invite/index.html`. Open it in a browser and choose a size at the top (`?size=A5`, `A6` or `5x7`); a dashed line marks the safe area for text. To make a new PDF after changing the wording: Print, Save as PDF, margins None, background graphics on.
-- **Backgrounds:** `invite/front-*.jpg` and `invite/back-*.jpg`, made at 300 dpi by `python3 invite/build_backgrounds.py`. The felt comes from the phone artwork, joined with soft blends so no seams show. On the front, Rachel's transparent R & G (`invite/src/monogram-transparent.webp`) is pressed into that same felt, so the whole card shares one texture and each side of the PDF is one flat image.
+- **Printing:** each PDF has two pages: page 1 is the front, page 2 the back. Print double-sided. The PDFs contain no shadows or transparency, because Officeworks' preview turned an earlier version's text shadows into dark boxes.
+- **Source:** `invite/index.html`. Open it in a browser and choose a version at the top (`?version=original`, `deep` or `border`); a dashed line marks the safe area for text. To make a new PDF after changing the wording: Print, Save as PDF, margins None, background graphics on.
+- **Backgrounds:** `invite/front-5x7.jpg`, `invite/front-5x7-deep.jpg` and `invite/back-5x7.jpg`, made at 300 dpi by `python3 invite/build_backgrounds.py`. The felt comes from the phone artwork, joined with soft blends so no seams show. On the front, Rachel's transparent R & G (`invite/src/monogram-transparent.webp`) is pressed into that same felt. How deep it's pressed is set by `DEPTHS` in that script.
 - **QR code:** `invite/qr.svg`, pointing at `https://gwsampso.github.io/gws-wedding/`.
-- **Menus:** the earlier tall DL version (99 × 210 mm) was too narrow for an invitation but suits menus with guests' names. It's in the git history.
+- **Menus:** an earlier tall DL version (99 × 210 mm) was too narrow for an invitation but suits menus with guests' names. It's in the git history.
 
 ## Other versions
 

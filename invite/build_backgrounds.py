@@ -15,10 +15,10 @@ from scipy.ndimage import gaussian_filter
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent
 SIZES = {  # name: (trim width mm, trim height mm, bleed mm)
-    "A5": (148, 210, 5),   # Officeworks invitation, file 158 x 220 mm
-    "A6": (105, 148, 5),   # Officeworks invitation, file 115 x 158 mm
-    "5x7": (127, 178, 3),  # 5 x 7 inch, for other printers, file 133 x 184 mm
+    "5x7": (127, 178, 3),  # 5 x 7 inch card, file 133 x 184 mm
 }
+# Front versions: how deeply the R & G is pressed in (1 = the original, softer press).
+DEPTHS = {"": 1.0, "-deep": 1.5}
 MONO_WIDTH = 0.60   # letters as a share of the trim width
 MONO_TOP = 0.15     # top of the letters as a share of the trim height
 MM = 300 / 25.4
@@ -67,7 +67,7 @@ def felt(w, h):
     return row[:, :w]
 
 
-def front(w, h, trim_w, bleed):
+def front(w, h, trim_w, bleed, depth=1.0):
     base = felt(w, h)
     # Letters, scaled so they span MONO_WIDTH of the trim width, centred.
     lw = round(MONO_WIDTH * trim_w)
@@ -87,14 +87,14 @@ def front(w, h, trim_w, bleed):
     sig = 0.06 * lw
     wsum = gaussian_filter(a, sig)[..., None] + 1e-4
     local = np.stack([gaussian_filter(col[..., c] * a, sig) for c in range(3)], -1) / wsum
-    letters_rgb = blur(region, sig) + (col - local) * 1.15 - 4      # a touch deeper than the felt
+    letters_rgb = blur(region, sig) + (col - local) * 1.15 - 4 * depth   # a touch deeper than the felt
 
     # Pressed into the felt: a soft shadow just above-left of each edge, a fine lit edge below-right.
-    d = max(1, round(0.0022 * lw))
+    d = max(1, round(0.0022 * lw * (1 + 0.6 * (depth - 1))))
     shift = lambda m, dy, dx: np.roll(np.roll(m, dy, 0), dx, 1)
     shade = (gaussian_filter(shift(a, -d, -d), 1.4 * d) * (1 - a))[..., None]
     lit = (gaussian_filter(shift(a, d, d), 0.6 * d) * (1 - a))[..., None]
-    out = region * (1 - 0.30 * shade) + (np.array([226, 238, 160]) - region) * (0.35 * lit)
+    out = region * (1 - 0.30 * depth * shade) + (np.array([226, 238, 160]) - region) * (0.35 * (1 + 0.8 * (depth - 1)) * lit)
     out = out * (1 - a[..., None]) + letters_rgb * a[..., None]
     base[y0 - pad:y0 + lh + pad, x0 - pad:x0 + lw + pad] = out
     return base
@@ -107,6 +107,7 @@ def save(a, path):
 if __name__ == "__main__":
     for name, (tw, th, b) in SIZES.items():
         w, h = round((tw + 2 * b) * MM), round((th + 2 * b) * MM)
-        save(front(w, h, tw * MM, b * MM), HERE / f"front-{name}.jpg")
+        for suffix, depth in DEPTHS.items():
+            save(front(w, h, tw * MM, b * MM, depth), HERE / f"front-{name}{suffix}.jpg")
         save(felt(w, h), HERE / f"back-{name}.jpg")
         print(f"{name}: {w} x {h} px")

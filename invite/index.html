@@ -9,8 +9,10 @@
 <style>
 /* The printed invitation: a two-sided card. Front: the R & G, names, date and venue, with a note
    to turn over. Back: plain felt with the QR code to the website.
-   Sizes (choose with ?size=): A5 (default) and A6 for Officeworks invitations, and 5x7 for other
-   printers. Each page includes the printer's bleed; keep text inside the dashed safe line.
+   Size: 5 x 7 inch (127 x 178 mm), each page with 3 mm bleed (133 x 184 mm). Keep text inside
+   the dashed safe line.
+   Versions (choose with ?version=): original, deep (the R & G pressed in a little deeper), and
+   border (deep, plus a printed dashed border on both sides).
    Backgrounds come from build_backgrounds.py. No shadows or transparency on purpose: print
    software can flatten them into dark boxes. */
 @font-face{font-family:"Playfair Display";font-weight:400;font-style:normal;src:url(../fonts/playfair-display-latin-400-normal.woff2) format("woff2")}
@@ -20,8 +22,8 @@
 :root{
   --cream:#faf8ec;--rule:#cdd3a3;
   --display:"Playfair Display",Georgia,serif;--body:"Work Sans","Helvetica Neue",Arial,sans-serif;
-  /* A5 values; the script swaps these for the chosen size. tw/th: trim size, b: bleed, k: type scale */
-  --tw:148mm;--th:210mm;--b:5mm;--k:1;
+  /* tw/th: trim size, b: bleed, k: type scale (the design was set at A5 width, 148 mm) */
+  --tw:127mm;--th:178mm;--b:3mm;--k:.8581;
 }
 *{box-sizing:border-box}
 html,body{margin:0}
@@ -30,6 +32,10 @@ body{background:#d9d6cc;min-height:100vh;display:flex;flex-wrap:wrap;justify-con
 .card{position:relative;flex:none;width:calc(var(--tw) + 2 * var(--b));height:calc(var(--th) + 2 * var(--b));overflow:hidden;
   color:var(--cream);background:#8f9f4c center/100% 100% no-repeat;box-shadow:0 18px 40px -18px rgba(0,0,0,.45)}
 .safe{position:absolute;inset:calc(var(--b) + 5mm);border:.2mm dashed rgba(255,255,255,.55);pointer-events:none}
+/* The printed border (border version only): a solid colour, no transparency. */
+.border{display:none;position:absolute;inset:calc(var(--b) + 5mm);border:.3mm dashed #e3e7c4;pointer-events:none}
+.bordered .border{display:block}
+.bordered .safe{display:none}
 .eyebrow{font:500 calc(7.6pt * var(--k))/1.6 var(--body);letter-spacing:.32em;text-transform:uppercase;margin:0}
 .words{position:absolute;left:calc(var(--b) + 6mm);right:calc(var(--b) + 6mm);top:calc(var(--b) + var(--th) * .555);
   display:flex;flex-direction:column;align-items:center;text-align:center;gap:calc(3.2mm * var(--k))}
@@ -58,10 +64,11 @@ h1 em,h2 em{font-style:italic}
 </style>
 </head>
 <body>
-<p class="sizes">Size: <a href="?size=A5">A5</a> <a href="?size=A6">A6</a> <a href="?size=5x7">5 x 7</a></p>
+<p class="sizes">Version: <a href="?version=original">Original</a> <a href="?version=deep">Deeper press</a> <a href="?version=border">Deeper press with border</a></p>
 
 <div class="card front">
   <div class="safe" aria-hidden="true"></div>
+  <div class="border" aria-hidden="true"></div>
   <div class="words">
     <p class="eyebrow">Together with their families</p>
     <h1>Rachel <em>&amp;</em> Glenn</h1>
@@ -76,6 +83,7 @@ h1 em,h2 em{font-style:italic}
 
 <div class="card back">
   <div class="safe" aria-hidden="true"></div>
+  <div class="border" aria-hidden="true"></div>
   <div class="more">
     <p class="eyebrow">More details &amp; RSVP</p>
     <h2>Join us <em>as we marry</em></h2>
@@ -87,22 +95,21 @@ h1 em,h2 em{font-style:italic}
 </div>
 
 <script>
-// Trim size, bleed and type scale for each card size (type is scaled from A5).
-const SIZES = {
-  "A5":  { tw: 148, th: 210, b: 5 },
-  "A6":  { tw: 105, th: 148, b: 5 },
-  "5x7": { tw: 127, th: 178, b: 3 },
+// Card size, and which front background each version uses.
+const SIZE = { tw: 127, th: 178, b: 3 };
+const VERSIONS = {
+  original: { front: "front-5x7.jpg", border: false },
+  deep:     { front: "front-5x7-deep.jpg", border: false },
+  border:   { front: "front-5x7-deep.jpg", border: true },
 };
-const name = SIZES[new URLSearchParams(location.search).get("size")] ? new URLSearchParams(location.search).get("size") : "A5";
-const s = SIZES[name], root = document.documentElement.style;
-root.setProperty("--tw", s.tw + "mm");
-root.setProperty("--th", s.th + "mm");
-root.setProperty("--b", s.b + "mm");
-root.setProperty("--k", (s.tw / 148).toFixed(4));
-document.querySelector(".front").style.backgroundImage = `url(front-${name}.jpg)`;
-document.querySelector(".back").style.backgroundImage = `url(back-${name}.jpg)`;
+const asked = new URLSearchParams(location.search).get("version");
+const name = VERSIONS[asked] ? asked : "original";
+const v = VERSIONS[name];
+document.querySelector(".front").style.backgroundImage = `url(${v.front})`;
+document.querySelector(".back").style.backgroundImage = "url(back-5x7.jpg)";
+document.body.classList.toggle("bordered", v.border);
 const page = document.createElement("style");
-page.textContent = `@page{size:${s.tw + 2 * s.b}mm ${s.th + 2 * s.b}mm;margin:0}`;
+page.textContent = `@page{size:${SIZE.tw + 2 * SIZE.b}mm ${SIZE.th + 2 * SIZE.b}mm;margin:0}`;
 document.head.appendChild(page);
 document.title = `Rachel & Glenn | Printed invitation (${name})`;
 </script>
