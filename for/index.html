@@ -256,17 +256,20 @@ h1 em{font-style:italic;padding:0 .04em}
 }
 /* ---------- The envelope (landing) ----------
    Front first: the R & G and the guests' names. Tapping flips it to the back, where the R & G sits
-   on the flap and the names carry over, then the flap lifts and the envelope fades into the site. */
+   on the flap. The flap lifts, and as it finishes the envelope eases forward and dissolves while the
+   site fades in behind it (both are the same felt green, so it reads as one move). */
 .envelope-screen{position:fixed;inset:0;z-index:100;display:grid;place-items:center;align-content:center;gap:1.6rem;padding:1.5rem;
   background:radial-gradient(120% 85% at 50% 30%,#394416,#252d0e 80%);color:var(--cream);
-  transition:opacity .9s var(--ease),visibility 0s .9s}
+  transition:opacity 1.3s cubic-bezier(.4,0,.2,1),visibility 0s 1.3s}
 .envelope-screen::before{content:"";position:absolute;inset:0;background:var(--grain);opacity:.6;pointer-events:none}
 .envelope-screen.gone{opacity:0;visibility:hidden}
 .envelope-screen > *{position:relative}
 .env-for{font:500 .68rem/1.7 var(--body);letter-spacing:.32em;text-transform:uppercase;color:var(--pear);margin:0;text-align:center;
   transition:opacity .5s var(--ease)}
 .envelope{position:relative;display:block;width:min(88vw,560px,calc(62vh * 1.45));aspect-ratio:1.45;padding:0;border:0;background:none;
-  cursor:pointer;perspective:2000px;color:inherit;font:inherit;-webkit-tap-highlight-color:transparent}
+  cursor:pointer;perspective:2000px;color:inherit;font:inherit;-webkit-tap-highlight-color:transparent;
+  transition:transform 1.3s cubic-bezier(.4,0,.2,1),opacity .65s cubic-bezier(.4,0,.2,1)}
+.gone .envelope{transform:scale(1.5);opacity:0}
 .envelope:focus-visible{outline:1px solid var(--pear);outline-offset:8px}
 .env-turn{position:absolute;inset:0;transform-style:preserve-3d;transition:transform 1s cubic-bezier(.45,.05,.25,1)}
 .envelope:hover .env-turn{transform:translateY(-3px)}
@@ -283,21 +286,22 @@ h1 em{font-style:italic;padding:0 .04em}
 .env-mono img{display:block;width:100%;height:auto;
   filter:drop-shadow(-1px -1px 1.2px rgba(40,52,0,.45)) drop-shadow(1px 1.4px 0 rgba(226,240,160,.35))}
 .env-front .env-mono{top:36%;width:30%}
-.env-back .env-mono{top:52%;width:19%;z-index:3;transition:opacity .3s var(--ease)}   /* inside the flap's triangle */
+.env-back .env-mono{top:52%;width:19%;z-index:3;transition:opacity .12s linear}   /* inside the flap's triangle */
 .env-names{position:absolute;left:8%;right:8%;display:grid;gap:.35em;text-align:center;transition:opacity .5s var(--ease)}
 .env-front .env-names{top:66%}
-.env-back .env-names{top:72%}
 .env-names strong{font:italic 400 clamp(1.25rem,5.2vw,2rem)/1.15 var(--display);text-shadow:0 1px 2px rgba(40,52,0,.35)}
-.env-back .env-names strong{font-size:clamp(1.05rem,4.2vw,1.6rem)}
 .env-names span{font:500 clamp(.55rem,1.8vw,.68rem)/1.6 var(--body);letter-spacing:.3em;text-transform:uppercase}
 .env-hint{font:500 .64rem/1 var(--body);letter-spacing:.32em;text-transform:uppercase;margin:0;animation:breathe 2.6s ease-in-out infinite;
   transition:opacity .4s var(--ease)}
 @keyframes breathe{50%{opacity:.45}}
 .flipped .env-turn,.flipped .envelope:hover .env-turn{transform:rotateY(180deg)}
 .flipped .env-hint{animation:none;opacity:0}
-.opening .env-for,.opening .env-back .env-mono{opacity:0}
+.opening .env-for{opacity:0}
+.opening .env-back .env-mono{opacity:0;transition-delay:.28s}   /* rides up with the flap, then hides as it turns edge-on */
 .opening .env-flap-wrap{transform:rotateX(178deg)}
 .sealed .hero .reveal{opacity:0 !important;transform:translateY(20px) !important}
+.hero{transition:transform 1.6s cubic-bezier(.2,.6,.2,1)}
+.sealed .hero{transform:scale(1.06)}
 
 @media (prefers-reduced-motion:reduce){
   main{scroll-behavior:auto}
@@ -318,7 +322,7 @@ h1 em{font-style:italic;padding:0 .04em}
         <span class="env-mono" aria-hidden="true"><img src="img/monogram.webp" width="700" height="602" alt=""></span>
         <span class="env-names"><strong class="env-to">Our family &amp; friends</strong><span>Saturday 20 February 2027</span></span>
       </span>
-      <!-- Back: the flap with the R & G inside its triangle; the names carry over -->
+      <!-- Back: the flap with the R & G inside its triangle -->
       <span class="env-face env-back" aria-hidden="true">
         <span class="env-paper">
           <svg class="env-folds" viewBox="0 0 145 100" preserveAspectRatio="none">
@@ -326,7 +330,6 @@ h1 em{font-style:italic;padding:0 .04em}
             <path d="M0 100.6 L72.5 51.2 L145 100.6" fill="none" stroke="rgba(226,240,160,.22)" stroke-width=".5" vector-effect="non-scaling-stroke"/>
           </svg>
         </span>
-        <span class="env-names"><strong class="env-to">Our family &amp; friends</strong></span>
         <span class="env-flap-wrap"><span class="env-flap"></span>
           <svg class="env-flap-edge" viewBox="0 0 145 56" preserveAspectRatio="none">
             <path d="M0 0 L72.5 56 L145 0" fill="none" stroke="rgba(36,46,8,.35)" stroke-width="1" vector-effect="non-scaling-stroke"/>
@@ -464,11 +467,11 @@ function openEnvelope() {
   envScreen.classList.add("flipped");                      // turn it over: front to back
   wait(1900).then(() => {                                  // a moment to see the back
     envScreen.classList.add("opening");                    // lift the flap
-    return wait(1150);
+    return wait(650);
   }).then(() => {
-    envScreen.classList.add("gone");                       // fade into the site
+    envScreen.classList.add("gone");                       // as it finishes, dissolve into the site
     document.documentElement.classList.remove("sealed");
-    setTimeout(() => envScreen.remove(), 950);
+    setTimeout(() => envScreen.remove(), 1400);
   });
 }
 envelope.addEventListener("click", openEnvelope);

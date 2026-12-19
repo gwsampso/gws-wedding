@@ -91,7 +91,7 @@ There are three versions to choose from:
 
 ## Personalised version (`for/`)
 
-At `/gws-wedding/for/?to=...`. The same site, opened from a personal link, starts on the front of a green felt envelope: the R & G pressed into it and the guests' names ("Gemma & Dale"). Tapping it turns the envelope over to the back, where the R & G sits on the flap and the names carry over. The flap then lifts and the envelope fades into the first panel, which greets them with "Dear Gemma & Dale". The rest is the main site, with the RSVP names filled in.
+At `/gws-wedding/for/?to=...`. The same site, opened from a personal link, starts on the front of a green felt envelope: the R & G pressed into it and the guests' names ("Gemma & Dale"). Tapping it turns the envelope over to the back, where the R & G sits on the flap. The flap lifts, and as it finishes the envelope eases forward and dissolves while the first panel settles into place behind it, which greets them with "Dear Gemma & Dale". The rest is the main site, with the RSVP names filled in.
 
 - **One file:** `for/index.html`, a copy of the main page with the envelope added. Copy any wording changes across from `index.html` by hand.
 - **Images:** `for/img/envelope-felt.jpg` (made from the printed invitation's felt) and `for/img/monogram.webp` (Rachel's transparent R & G with its lighting evened out).
