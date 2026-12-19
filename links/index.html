@@ -70,7 +70,7 @@ Katherine Smith"></textarea>
 const $ = s => document.querySelector(s);
 const base = new URL("../", location.href).href;          // .../gws-wedding/
 // [key, column label, folder]. The main site is the green version at the root of the site.
-const VERSIONS = [["main", "Main site", ""], ["for", "Personalised (envelope)", "for/"], ["d", "D: Our story", "d/"], ["e", "E: The card", "e/"]];
+const VERSIONS = [["main", "Main site", ""], ["for", "Personalised", "for/"], ["d", "D: Our story", "d/"], ["e", "E: The card", "e/"]];
 let rows = [];
 
 function parse(text) {
@@ -79,7 +79,7 @@ function parse(text) {
     const list = names.split(",").map(s => s.trim()).filter(Boolean);
     const greeting = (greet || "").trim() || Invite.greetingFor(list);
     const token = Invite.encodeGuest(list, greeting);
-    const links = Object.fromEntries(VERSIONS.map(([k, , dir]) => [k, `${base}${dir}?to=${token}`]));
+    const links = Object.fromEntries(VERSIONS.map(([k, , dir, extra = ""]) => [k, `${base}${dir}?to=${token}${extra}`]));
     return { list, greeting, links };
   }).filter(r => r.list.length);
 }
