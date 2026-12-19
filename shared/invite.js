@@ -71,7 +71,7 @@ window.Invite = (() => {
           <fieldset class="rsvp-guest">
             <legend>${invited ? "Guest" : i === 0 ? "Guest one" : "Guest two <span>if replying for two</span>"}</legend>
             <div class="rsvp-field"><label for="rs-n${i}">Name</label>
-              <input id="rs-n${i}" class="rsvp-name" type="text" value="${esc(name)}" autocomplete="${i === 0 ? "name" : "off"}" autocapitalize="words"></div>
+              <input id="rs-n${i}" class="rsvp-name" type="text" value="${esc(name)}" placeholder="First and last name" autocomplete="${i === 0 ? "name" : "off"}" autocapitalize="words"></div>
             <div class="rsvp-field"><label for="rs-d${i}">Dietary requirements</label>
               <input id="rs-d${i}" class="rsvp-diet" type="text" autocomplete="off" placeholder="${i === 0 ? "Allergies, vegetarian, anything we should know" : ""}"></div>
           </fieldset>`).join("")}
@@ -102,10 +102,17 @@ window.Invite = (() => {
         people[0].input.setAttribute("aria-invalid", "true"); people[0].input.focus();
         return say("Please enter at least one name.", true);
       }
-      const halfName = coming.find(p => p.name.split(" ").length < 2);
-      if (halfName && !invited) {
-        halfName.input.setAttribute("aria-invalid", "true"); halfName.input.focus();
-        return say("Please enter a first and last name.", true);
+      // Every name needs a surname of at least two letters, so "Tim" or "Tim M" can be told apart.
+      for (const p of coming) {
+        const parts = p.name.split(" ").filter(w => nameKey(w));
+        const first = parts[0] ? parts[0].charAt(0).toUpperCase() + parts[0].slice(1) : "";
+        let msg = "";
+        if (parts.length < 2) msg = `Thanks${first ? " " + first : ""}! We have a few guests with the same first name, so please add your surname too.`;
+        else if (nameKey(parts[parts.length - 1]).length < 2) msg = `Thanks${first ? " " + first : ""}! Please write your surname in full, so we know it's you.`;
+        if (msg) {
+          p.input.setAttribute("aria-invalid", "true"); p.input.focus();
+          return say(msg, true);
+        }
       }
 
       const names = coming.map(p => p.name);
