@@ -26,14 +26,13 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="preload" href="../fonts/playfair-display-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="../fonts/playfair-display-latin-400-italic.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="img/felt-portrait.webp" as="image" type="image/webp" media="(orientation:portrait)">
-<link rel="preload" href="img/felt-landscape.webp" as="image" type="image/webp" media="(orientation:landscape)">
-<link rel="preload" href="img/monogram-pressed.webp" as="image" type="image/webp">
+<link rel="preload" href="../img/hero-portrait.webp" as="image" type="image/webp" media="(orientation:portrait)">
+<link rel="preload" href="../img/hero-landscape.webp" as="image" type="image/webp" media="(orientation:landscape)">
 <style>
-/* Personalised version (/for/?to=...): the first panel greets the guests by name, large, with the
-   R & G, and the RSVP form is filled in for them. Two layouts to compare: ?layout=a (the default)
-   puts the names above the R & G; ?layout=b sets the R & G higher with the names below it. The rest
-   is the main site (../index.html); copy wording changes across by hand.
+/* Personalised version (/for/?to=...): the main site, with the first panel greeting the guests
+   ("Dear Gemma & Dale") and the RSVP form filled in for them. Two places for the greeting to
+   compare: ?layout=a (the default) above Rachel & Glenn; ?layout=b at the top, above the R & G.
+   Copy wording changes across from ../index.html by hand.
    Version Green. Pressed stationery: a monogram debossed into green felt, then panels of
    cream paper and deep forest, after Rachel's invitation sample and the flower mood
    board. Five full-screen panels that snap one at a time. No photos. */
@@ -138,35 +137,24 @@ p{margin:0}
   padding-bottom:.5rem;border-bottom:1px solid currentColor;align-self:center;transition:opacity .3s}
 .link:hover{opacity:.6}
 
-/* ---------- 1. Welcome: the guests' names and the R & G pressed into felt ----------
-   Plain felt behind, with the R & G laid on as its own image (pressed into the same felt, see
-   build_hero.py), so the names and the R & G can sit wherever the layout wants on any screen. */
-.hero{background:#8f9f4c url(img/felt-portrait.webp) 50% 0/cover no-repeat}
+/* ---------- 1. Welcome: the monogram pressed into felt ---------- */
+.hero .content{align-items:center;text-align:center;gap:.8rem;max-width:none;padding-bottom:4.6rem}
+/* The background is Rachel's monogram artwork: a tall image for portrait screens and a wide one
+   for landscape. Each is scaled to cover the screen, and the text starts just below the monogram:
+   the padding-top sums work out where the monogram's lower edge lands for any screen shape. */
+.hero{background:#8f9f4c url(../img/hero-portrait.webp) 50% 25%/cover no-repeat}
 .hero::before{display:none}
-@media (orientation:landscape){.hero{background-image:url(img/felt-landscape.webp)}}
-.hero .content{align-items:center;text-align:center;max-width:none;justify-content:center;gap:0;
-  padding-top:3.8rem;padding-bottom:4.8rem}
-.hero-mono{display:block;width:min(70vw,500px,calc(33vh * 1.15));width:min(70vw,500px,calc(33dvh * 1.15));height:auto;margin:0 auto}
-.for-names{display:grid;justify-items:center;gap:.5rem}
-.for-dear{font:500 .7rem/1 var(--body);letter-spacing:.34em;text-transform:uppercase}
-.for-to{font:italic 400 clamp(2.6rem,12vw,4.4rem)/1.04 var(--display);max-width:12ch;text-wrap:balance}
-.hero-words{display:grid;justify-items:center;gap:.7rem}
-/* A: the names at the top, above the R & G */
-.layout-a .for-names{margin-bottom:clamp(1.2rem,4vh,2.6rem)}
-.layout-a .hero-mono{margin-bottom:clamp(.6rem,2.4vh,1.6rem)}
-/* B: the R & G high, then a bigger space where the names sit, larger again */
-.layout-b .hero .content{justify-content:flex-start;padding-top:clamp(3.2rem,6vh,4.5rem);padding-bottom:5.6rem}
-.layout-b .hero-mono{order:-1}
-.layout-b .for-names{margin:auto 0;padding:1.2rem 0}
-.layout-b .for-to{font-size:clamp(2.8rem,13vw,5.2rem)}
-@media (max-height:620px){   /* small phones such as the iPhone SE */
-  .hero .content{padding-top:3.4rem;padding-bottom:4.4rem}
-  .hero-mono{width:min(62vw,calc(29dvh * 1.15))}
-  .for-to{font-size:clamp(2.3rem,10.5vw,3.4rem)}
-  .layout-b .for-to{font-size:clamp(2.5rem,11.5vw,3.8rem)}
-  .layout-b .for-names{padding:.5rem 0}
-  .layout-b .hero .content{padding-top:3.2rem;padding-bottom:5.2rem}
+.hero .content{justify-content:flex-start;padding-top:calc(max(53vh,60.7vw + 25vh) + .9rem);
+  padding-top:calc(max(53dvh,60.7vw + 25dvh) + .9rem)}
+@media (orientation:landscape){
+  .hero{background-image:url(../img/hero-landscape.webp);background-position:50% 30%}
+  .hero .content{padding-top:calc(max(59vh,18.2vw + 30vh) + .9rem);padding-top:calc(max(59dvh,18.2vw + 30dvh) + .9rem)}
 }
+/* Personalised: the greeting, a size up from the other small capitals. Two places to compare:
+   ?layout=a (the default) keeps it where the main site has it, just above Rachel & Glenn;
+   ?layout=b moves it to the top of the panel, above the R & G. */
+.hero .greeting{font-size:.82rem;letter-spacing:.3em}
+.layout-b .hero .greeting{position:absolute;left:1.5rem;right:1.5rem;top:clamp(4.2rem,9vh,5.5rem);top:clamp(4.2rem,9dvh,5.5rem)}
 .hero .content,.hero .cue{color:var(--cream);text-shadow:0 1px 2px rgba(40,52,0,.35)}
 h1{font-size:clamp(2.1rem,8.4vw,3.4rem);line-height:1.05}
 h1 em{font-style:italic;padding:0 .04em}
@@ -313,13 +301,10 @@ h1 em{font-style:italic;padding:0 .04em}
   <!-- 1. Welcome -->
   <section class="panel felt hero" id="welcome" data-title="Welcome" data-tone="dark">
     <div class="content">
-      <p class="for-names reveal" style="--d:1"><span class="for-dear">Dear</span><strong class="for-to" id="for-to">Family &amp; friends</strong></p>
-      <img class="hero-mono" src="img/monogram-pressed.webp" width="1060" height="920" alt="R &amp; G">
-      <div class="hero-words">
-        <h1 class="reveal" style="--d:3">Rachel <em>&amp;</em> Glenn</h1>
-        <p class="invite reveal" style="--d:4">invite you to celebrate their marriage</p>
-        <p class="date reveal" style="--d:5">Saturday 20 February 2027<br>Jackalope, Mornington Peninsula</p>
-      </div>
+      <p class="eyebrow greeting reveal" style="--d:1" id="hero-greeting">Together with their families</p>
+      <h1 class="reveal" style="--d:2">Rachel <em>&amp;</em> Glenn</h1>
+      <p class="invite reveal" style="--d:4">invite you to celebrate their marriage</p>
+      <p class="date reveal" style="--d:5">Saturday 20 February 2027<br>Jackalope, Mornington Peninsula</p>
     </div>
     <a class="cue" href="#invitation" data-jump>Scroll</a>
   </section>
@@ -386,14 +371,14 @@ const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 document.documentElement.classList.add("js");
 
-/* ---------- layout: ?layout=b sets the R & G high with the names below; a is the default ---------- */
+/* ---------- layout: ?layout=b puts the greeting at the top; a (the default) keeps it above Rachel & Glenn ---------- */
 document.documentElement.classList.add(new URLSearchParams(location.search).get("layout") === "b" ? "layout-b" : "layout-a");
 
 /* ---------- personal greeting and RSVP ---------- */
 const guest = Invite.readGuest();
 if (guest) {
   // The first panel is addressed to the guests.
-  $("#for-to").textContent = guest.greeting;
+  $("#hero-greeting").textContent = "Dear " + guest.greeting;
   document.title = "For " + guest.greeting + " | Rachel & Glenn";
 }
 $("#rsvp-by").textContent = Invite.CONFIG.rsvpBy;

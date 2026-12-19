@@ -91,17 +91,16 @@ There are three versions to choose from:
 
 ## Personalised version (`for/`)
 
-At `/gws-wedding/for/?to=...`. The same site, opened from a personal link, with a first panel that greets the guests by name in large script ("Dear Gemma & Dale") alongside the R & G pressed into green felt, and the RSVP names filled in. (It used to open on an envelope; the family preferred it without, so it's gone. It's in the history if it's ever wanted again.)
+At `/gws-wedding/for/?to=...`. The main site, opened from a personal link: the first panel greets the guests ("Dear Gemma & Dale", in the small capitals, a size up from the rest) and the RSVP names are filled in. (It used to open on an envelope, and then tried larger script names; the family preferred the main site's look, so both are gone. They're in the history if ever wanted again.)
 
-There are two layouts for the first panel while the family chooses:
+Two places for the greeting while the family chooses:
 
-- **A** (the default, `for/?to=...`): the names at the top, above the R & G, then "Rachel & Glenn invite you…".
-- **B** (`for/?to=...&layout=b`): the R & G set high, then a bigger space where the names sit, larger again.
+- **A** (the default, `for/?to=...`): where the main site has it, just above "Rachel & Glenn".
+- **B** (`for/?to=...&layout=b`): at the top of the panel, above the R & G.
 
-- **One file:** `for/index.html`, a copy of the main page with its own first panel. Copy any wording changes across from `index.html` by hand.
-- **Images:** `for/img/felt-portrait.webp` and `for/img/felt-landscape.webp` (plain felt, the printed invitation's) and `for/img/monogram-pressed.webp` (Rachel's R & G pressed into that felt, as a transparent image so the page can place it anywhere). Rebuild them with `python3 for/build_hero.py`.
+- **One file:** `for/index.html`, a copy of the main page. Copy any wording changes across from `index.html` by hand.
 - **Links:** the personal link maker has a column for each layout. The ready-made links for all 27 households are kept privately in the Wedding project (`claude/personal-links.md`), not in this repository, because each link carries the guests' names.
-- **Without a personal link** the first panel reads "Dear Family & friends".
+- **Without a personal link** the greeting reads "Together with their families", as on the main site.
 
 ## Other versions
 
