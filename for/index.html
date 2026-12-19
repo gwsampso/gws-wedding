@@ -30,8 +30,8 @@
 <link rel="preload" href="../img/hero-landscape.webp" as="image" type="image/webp" media="(orientation:landscape)">
 <style>
 /* Personalised version (/for/?to=...): the main site, with the first panel greeting the guests
-   ("Dear Gemma & Dale") and the RSVP form filled in for them. Two places for the greeting to
-   compare: ?layout=a (the default) above Rachel & Glenn; ?layout=b at the top, above the R & G.
+   ("Dear Gemma & Dale") and the RSVP form filled in for them. Three cuts of the first panel to
+   compare, ?layout=a (the default), b and c: see "Personalised" below.
    Copy wording changes across from ../index.html by hand.
    Version Green. Pressed stationery: a monogram debossed into green felt, then panels of
    cream paper and deep forest, after Rachel's invitation sample and the flower mood
@@ -150,11 +150,25 @@ p{margin:0}
   .hero{background-image:url(../img/hero-landscape.webp);background-position:50% 30%}
   .hero .content{padding-top:calc(max(59vh,18.2vw + 30vh) + .9rem);padding-top:calc(max(59dvh,18.2vw + 30dvh) + .9rem)}
 }
-/* Personalised: the greeting, a size up from the other small capitals. Two places to compare:
-   ?layout=a (the default) keeps it where the main site has it, just above Rachel & Glenn;
-   ?layout=b moves it to the top of the panel, above the R & G. */
+/* Personalised: the greeting, a size up from the other small capitals. Three cuts to compare:
+   ?layout=a (the default) is the main site's panel with that greeting.
+   ?layout=b also sets the R & G a little higher (the felt moves up; the text follows it), with a
+     clear gap kept between the location line and Scroll.
+   ?layout=c is b with the greeting, invitation line and date a touch smaller.
+   The padding-top sums say where the R & G's lower edge lands: at 53% of the portrait image's height
+   and 59% of the landscape one's, with the image placed at 40% (portrait) or 60% (landscape). */
 .hero .greeting{font-size:.82rem;letter-spacing:.3em}
-.layout-b .hero .greeting{position:absolute;left:1.5rem;right:1.5rem;top:clamp(4.2rem,9vh,5.5rem);top:clamp(4.2rem,9dvh,5.5rem)}
+.layout-b .hero,.layout-c .hero{background-position:50% 40%}
+.layout-b .hero .content,.layout-c .hero .content{padding-bottom:5.9rem;
+  padding-top:calc(max(53vh,28.2vw + 40vh) + .9rem);padding-top:calc(max(53dvh,28.2vw + 40dvh) + .9rem)}
+@media (orientation:landscape){
+  .layout-b .hero,.layout-c .hero{background-position:50% 60%}
+  .layout-b .hero .content,.layout-c .hero .content{
+    padding-top:calc(max(59vh,60vh - .63vw) + .9rem);padding-top:calc(max(59dvh,60dvh - .63vw) + .9rem)}
+}
+.layout-c .hero .greeting{font-size:.74rem}
+.layout-c .hero .invite{font-size:clamp(.98rem,3.3vw,1.2rem)}
+.layout-c .hero .date{font-size:.66rem}
 .hero .content,.hero .cue{color:var(--cream);text-shadow:0 1px 2px rgba(40,52,0,.35)}
 h1{font-size:clamp(2.1rem,8.4vw,3.4rem);line-height:1.05}
 h1 em{font-style:italic;padding:0 .04em}
@@ -371,8 +385,8 @@ const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 document.documentElement.classList.add("js");
 
-/* ---------- layout: ?layout=b puts the greeting at the top; a (the default) keeps it above Rachel & Glenn ---------- */
-document.documentElement.classList.add(new URLSearchParams(location.search).get("layout") === "b" ? "layout-b" : "layout-a");
+/* ---------- layout: ?layout=b or c (see the CSS); a is the default ---------- */
+document.documentElement.classList.add("layout-" + ({ b: "b", c: "c" }[new URLSearchParams(location.search).get("layout")] || "a"));
 
 /* ---------- personal greeting and RSVP ---------- */
 const guest = Invite.readGuest();

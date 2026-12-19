@@ -93,10 +93,11 @@ There are three versions to choose from:
 
 At `/gws-wedding/for/?to=...`. The main site, opened from a personal link: the first panel greets the guests ("Dear Gemma & Dale", in the small capitals, a size up from the rest) and the RSVP names are filled in. (It used to open on an envelope, and then tried larger script names; the family preferred the main site's look, so both are gone. They're in the history if ever wanted again.)
 
-Two places for the greeting while the family chooses:
+Three cuts of the first panel while the family chooses (only this panel differs; the rest of the site is the main site's):
 
-- **A** (the default, `for/?to=...`): where the main site has it, just above "Rachel & Glenn".
-- **B** (`for/?to=...&layout=b`): at the top of the panel, above the R & G.
+- **A** (the default, `for/?to=...`): the main site's panel with the bigger greeting just above "Rachel & Glenn".
+- **B** (`for/?to=...&layout=b`): the R & G a little higher, with a clear gap between the location line and Scroll.
+- **C** (`for/?to=...&layout=c`): B with the greeting, invitation line and date a touch smaller.
 
 - **One file:** `for/index.html`, a copy of the main page. Copy any wording changes across from `index.html` by hand.
 - **Links:** the personal link maker has a column for each layout. The ready-made links for all 27 households are kept privately in the Wedding project (`claude/personal-links.md`), not in this repository, because each link carries the guests' names.
