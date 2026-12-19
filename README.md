@@ -91,12 +91,17 @@ There are three versions to choose from:
 
 ## Personalised version (`for/`)
 
-At `/gws-wedding/for/?to=...`. The same site, opened from a personal link, starts on the front of a green felt envelope: the R & G pressed into it and the guests' names ("Gemma & Dale"). Tapping it turns the envelope over to the back, where the R & G sits on the flap. The flap lifts, showing the R & G again on its inside and the V-shaped opening of the envelope's pocket, and a card of the site itself (its light felt and R & G) slides up out of it. The envelope is a deeper moss felt on the darkest forest background, so the card stands out. Then the envelope eases forward and dissolves while the first panel settles into place behind it, which greets them with "Dear Gemma & Dale". The rest is the main site, with the RSVP names filled in.
+At `/gws-wedding/for/?to=...`. The same site, opened from a personal link, with a first panel that greets the guests by name in large script ("Dear Gemma & Dale") alongside the R & G pressed into green felt, and the RSVP names filled in. (It used to open on an envelope; the family preferred it without, so it's gone. It's in the history if it's ever wanted again.)
 
-- **One file:** `for/index.html`, a copy of the main page with the envelope added. Copy any wording changes across from `index.html` by hand.
-- **Images:** `for/img/envelope-moss.jpg` and `for/img/monogram-moss.webp`, the envelope's moss felt and R & G. They're darkened from `for/img/envelope-felt.jpg` (made from the printed invitation's felt) and `for/img/monogram.webp` (Rachel's transparent R & G with its lighting evened out).
-- **Links:** the personal link maker has a Personalised column. The ready-made links for all 27 households are kept privately in the Wedding project (`claude/personal-links.md`), not in this repository, because each link carries the guests' names.
-- **Without a personal link** the envelope reads "Our family & friends" and the first panel is the same as the main site's.
+There are two layouts for the first panel while the family chooses:
+
+- **A** (the default, `for/?to=...`): the names at the top, above the R & G, then "Rachel & Glenn invite you…".
+- **B** (`for/?to=...&layout=b`): the R & G set high, then a bigger space where the names sit, larger again.
+
+- **One file:** `for/index.html`, a copy of the main page with its own first panel. Copy any wording changes across from `index.html` by hand.
+- **Images:** `for/img/felt-portrait.webp` and `for/img/felt-landscape.webp` (plain felt, the printed invitation's) and `for/img/monogram-pressed.webp` (Rachel's R & G pressed into that felt, as a transparent image so the page can place it anywhere). Rebuild them with `python3 for/build_hero.py`.
+- **Links:** the personal link maker has a column for each layout. The ready-made links for all 27 households are kept privately in the Wedding project (`claude/personal-links.md`), not in this repository, because each link carries the guests' names.
+- **Without a personal link** the first panel reads "Dear Family & friends".
 
 ## Other versions
 
@@ -104,7 +109,7 @@ None of these are linked from the main site.
 
 | Link | What it is |
 |---|---|
-| `/gws-wedding/for/?to=...` | The personalised version: an envelope addressed to the guests, then the site (see above) |
+| `/gws-wedding/for/?to=...` | The personalised version: the site with a first panel addressed to the guests (see above) |
 | `/gws-wedding/classic/` | The original black and brass site with Jackalope's photos (see [The classic version](#the-classic-version-classic)) |
 | `/gws-wedding/a/`, `/b/`, `/c/` | Three alternative looks for the classic site |
 | `/gws-wedding/d/`, `/e/` | Our story and The card, with personal links |
