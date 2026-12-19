@@ -146,9 +146,6 @@ h1 em{font-style:italic;padding:0 .04em}
 .card h2 em,.card .eyebrow{color:var(--moss)}
 .letter{font-size:1.06rem;line-height:1.8;max-width:30rem}
 .sign{font-family:var(--display);font-style:italic;font-size:1.45rem;line-height:1.2;color:var(--moss)}
-.when{display:flex;flex-wrap:wrap;justify-content:center;gap:.4rem 1.2rem;font:500 .68rem/1.6 var(--body);
-  letter-spacing:.24em;text-transform:uppercase}
-.when span + span::before{content:"";display:inline-block;width:4px;height:4px;border-radius:50%;background:var(--felt);
   margin-right:1.2rem;vertical-align:middle}
 
 /* ---------- 3. The day: forest ---------- */
@@ -200,8 +197,6 @@ h1 em{font-style:italic;padding:0 .04em}
   font:500 .62rem/1.6 var(--body);letter-spacing:.26em;text-transform:uppercase;color:var(--pear)}
 @media (max-width:520px){
   .rsvp-guest{grid-template-columns:1fr}
-  .when{flex-direction:column;gap:.15rem}
-  .when span + span::before{display:none}
 }
 
 /* ---------- Section transitions (only once script is running) ---------- */
@@ -276,8 +271,6 @@ h1 em{font-style:italic;padding:0 .04em}
       <hr class="rule reveal" style="--d:2">
       <p class="letter reveal" style="--d:3">Ten years, two little boys and one much-renovated home later, we are getting married. It would mean the world to have you there with us as we say our vows, and to celebrate with the people we love most, long into the evening.</p>
       <p class="sign reveal" style="--d:4">With love, Rachel &amp; Glenn</p>
-      <p class="when reveal" style="--d:5"><span>Saturday 20 February 2027</span><span>4.15 pm</span><span>Jackalope</span></p>
-      <a class="link reveal" style="--d:6" href="#rsvp" data-jump>Reply to the invitation</a>
     </div>
   </section>
 
@@ -291,7 +284,7 @@ h1 em{font-style:italic;padding:0 .04em}
       <dl class="sheet reveal" style="--d:2">
         <div><dt>4.15 pm</dt><dd>Arrive<span>Guest Terrace, overlooking the vines</span></dd></div>
         <div><dt>4.30 pm</dt><dd>We say “I do”</dd></div>
-        <div><dt>5.00 pm</dt><dd>Raise a glass with us<span>On the terrace</span></dd></div>
+        <div><dt>5.00 pm</dt><dd>Drinks on the terrace</dd></div>
         <div><dt>6.00 pm</dt><dd>Reception<span>Together in Jackyak</span></dd></div>
         <div><dt>11.00 pm</dt><dd>Goodnight</dd></div>
       </dl>
@@ -305,10 +298,9 @@ h1 em{font-style:italic;padding:0 .04em}
       <p class="eyebrow reveal" style="--d:0">The Place</p>
       <h2 class="reveal" style="--d:1">Jackalope, <em>Merricks North</em></h2>
       <hr class="rule reveal" style="--d:2">
-      <p class="letter reveal" style="--d:3">We're marrying among the vines on the Mornington Peninsula, about an hour's drive from Melbourne. The ceremony and the celebration are all in one place, so once you arrive, the only thing left to do is be with us.</p>
+      <p class="letter reveal" style="--d:3">We're marrying on a terrace overlooking the vines on the Mornington Peninsula, about an hour's drive from Melbourne. The ceremony and the celebration are all in one place, so once you arrive, the only thing left to do is be with us.</p>
       <p class="addr reveal" style="--d:4">166 Balnarring Road<br>Merricks North, Victoria 3926</p>
-      <p class="fine reveal" style="--d:5">If the weather turns, the ceremony moves indoors.</p>
-      <a class="link reveal" style="--d:6" href="https://www.google.com/maps/search/?api=1&query=Jackalope+Hotel+166+Balnarring+Road+Merricks+North+VIC" target="_blank" rel="noopener">Open in Maps</a>
+      <a class="link reveal" style="--d:5" href="https://www.google.com/maps/search/?api=1&query=Jackalope+Hotel+166+Balnarring+Road+Merricks+North+VIC" target="_blank" rel="noopener">Open in Maps</a>
     </div>
   </section>
 
