@@ -4,11 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
-<meta name="theme-color" content="#93a640">
+<meta name="theme-color" content="#90a357">
 <title>Rachel &amp; Glenn | 20 February 2027</title>
 <meta name="description" content="Rachel and Glenn are getting married at Jackalope, Mornington Peninsula, on Saturday 20 February 2027.">
 <link rel="preload" href="fonts/playfair-display-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/playfair-display-latin-400-italic.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="img/monogram.webp" as="image" type="image/webp">
 <style>
 /* Version Green. Pressed stationery: a monogram debossed into green felt, then panels of
    cream paper and deep forest, after Rachel's invitation sample and the flower mood
@@ -25,7 +26,7 @@
   src:url(fonts/work-sans-latin-500-normal.woff2) format("woff2")}
 
 :root{
-  --felt:#93a640;        /* the invitation green */
+  --felt:#90a357;        /* the invitation green, sampled from the monogram artwork */
   --forest:#2e3712;      /* deepest olive, also the ink on light panels */
   --moss:#5c6a1f;        /* mid olive for accents on cream */
   --pear:#c9cf68;        /* chartreuse from the mood board, used only as an accent on forest */
@@ -112,8 +113,10 @@ p{margin:0}
 
 /* ---------- 1. Welcome: the monogram pressed into felt ---------- */
 .hero .content{align-items:center;text-align:center;gap:.9rem;max-width:none;padding-top:4rem;padding-bottom:5.2rem}
-.mono{display:block;flex:none;height:min(41vh,70vw);aspect-ratio:580/500;margin-bottom:.4rem;overflow:visible}
-.mono text{font-family:var(--display);font-size:318px}
+.hero{background:#90a357 url(img/felt.jpg) center/420px}
+.hero::before{background:radial-gradient(120% 90% at 38% 22%,rgba(255,255,215,.09),rgba(40,52,0,.16) 85%);opacity:1;z-index:2}
+.mono{display:block;flex:none;height:min(44vh,74vw);width:auto;aspect-ratio:910/780;margin:-1.5rem 0 -1.2rem;
+  -webkit-user-select:none;user-select:none;pointer-events:none}
 .js .mono{animation:press 2.4s var(--ease) .15s both}
 @keyframes press{from{opacity:0}}
 h1{font-size:clamp(2.1rem,8.4vw,3.4rem);line-height:1.05}
@@ -242,33 +245,9 @@ h1 em{font-style:italic;padding:0 .04em}
   <!-- 1. Welcome -->
   <section class="panel felt hero" id="welcome" data-title="Welcome" data-tone="dark">
     <div class="content">
-      <!-- The monogram: R and G in the display face, joined by a hand-drawn flourish ampersand,
-           then pressed into the felt by the filter (inner shadow top-left, lit edge bottom-right). -->
-      <svg class="mono" viewBox="150 70 580 500" aria-hidden="true" focusable="false">
-        <defs>
-          <filter id="pressed" x="-10%" y="-10%" width="120%" height="120%" color-interpolation-filters="sRGB">
-            <feOffset in="SourceAlpha" dx="2.6" dy="2.6" result="o"/>
-            <feGaussianBlur in="o" stdDeviation="2.2" result="ob"/>
-            <feComposite in="SourceAlpha" in2="ob" operator="out" result="im"/>
-            <feFlood flood-color="#35430a" flood-opacity=".6"/>
-            <feComposite in2="im" operator="in" result="shade"/>
-            <feOffset in="SourceAlpha" dx="1.7" dy="1.7" result="h"/>
-            <feComposite in="h" in2="SourceAlpha" operator="out" result="hm"/>
-            <feFlood flood-color="#dcec7c" flood-opacity=".95"/>
-            <feComposite in2="hm" operator="in" result="lit"/>
-            <feMerge><feMergeNode in="lit"/><feMergeNode in="SourceGraphic"/><feMergeNode in="shade"/></feMerge>
-          </filter>
-        </defs>
-        <g filter="url(#pressed)" fill="#8b9f3c">
-          <text x="160" y="313">R</text>
-          <text x="470" y="520">G</text>
-          <g fill="none" stroke="#8b9f3c" stroke-width="6.5" stroke-linecap="round">
-            <path d="M515 150 C520 118 602 100 618 170 C632 240 540 268 470 288 C400 308 300 340 298 392 C297 425 350 438 392 412"/>
-            <path d="M322 456 C280 465 270 520 320 540 C380 562 450 530 452 450 C454 380 390 300 380 250 C372 205 420 190 440 220 C458 250 420 290 392 330 C370 362 372 400 392 412"/>
-          </g>
-          <circle cx="515" cy="152" r="9.5"/>
-        </g>
-      </svg>
+      <!-- The monogram is Rachel's own pressed-felt artwork (img/monogram.webp), with its edges
+           feathered so it melts into the matching felt background (img/felt.jpg). -->
+      <img class="mono" src="img/monogram.webp" width="910" height="780" alt="R &amp; G" fetchpriority="high">
       <p class="eyebrow reveal" style="--d:2">Together with their families</p>
       <h1 class="reveal" style="--d:3">Rachel <em>&amp;</em> Glenn</h1>
       <p class="invite reveal" style="--d:4">invite you to celebrate their marriage</p>
