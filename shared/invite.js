@@ -26,6 +26,9 @@ window.Invite = (() => {
     return new TextDecoder().decode(Uint8Array.from(atob(s), c => c.charCodeAt(0)));
   };
   const tidy = s => String(s || "").trim().replace(/\s+/g, " ");
+  // For comparing names only: ignores capitals, accents, spaces and punctuation, so "Rachel O'Dwyer",
+  // "rachel o’dwyer" and "Rachel ODwyer" all match, as do "Mel van der Pleog" and "Mel Van-der-Pleog".
+  const nameKey = s => String(s || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]/g, "");
 
   function greetingFor(names) {
     const firsts = names.map(n => tidy(n).split(" ")[0]).filter(Boolean);
@@ -116,8 +119,9 @@ window.Invite = (() => {
         payload[`Guest ${i + 1} dietaries`] = p.diet || "None";
       });
       if (invited) {
-        const dropped = invited.filter(n => !names.includes(n));
-        const added = names.filter(n => !invited.includes(n));
+        const sent = names.map(nameKey), expected = invited.map(nameKey);
+        const dropped = invited.filter(n => !sent.includes(nameKey(n)));
+        const added = names.filter(n => !expected.includes(nameKey(n)));
         payload["Invitation"] = invited.join(", ");
         payload["Guest list check"] = !dropped.length && !added.length ? "Replied as invited"
           : "CHECK: " + [dropped.length && "not coming: " + dropped.join(", "), added.length && "name changed or added: " + added.join(", ")].filter(Boolean).join("; ");
