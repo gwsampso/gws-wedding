@@ -69,7 +69,8 @@ Katherine Smith"></textarea>
 <script>
 const $ = s => document.querySelector(s);
 const base = new URL("../", location.href).href;          // .../gws-wedding/
-const VERSIONS = [["d", "Our story"], ["e", "The card"], ["green", "Pressed green"]];
+// [key, column label, folder]. The main site is the green version at the root of the site.
+const VERSIONS = [["main", "Main site", ""], ["d", "D: Our story", "d/"], ["e", "E: The card", "e/"]];
 let rows = [];
 
 function parse(text) {
@@ -78,7 +79,7 @@ function parse(text) {
     const list = names.split(",").map(s => s.trim()).filter(Boolean);
     const greeting = (greet || "").trim() || Invite.greetingFor(list);
     const token = Invite.encodeGuest(list, greeting);
-    const links = Object.fromEntries(VERSIONS.map(([k]) => [k, `${base}${k}/?to=${token}`]));
+    const links = Object.fromEntries(VERSIONS.map(([k, , dir]) => [k, `${base}${dir}?to=${token}`]));
     return { list, greeting, links };
   }).filter(r => r.list.length);
 }
@@ -95,7 +96,7 @@ $("#make").addEventListener("click", () => {
   $("#csv").hidden = !rows.length;
   if (!rows.length) { $("#out").innerHTML = ""; $("#toast").textContent = "Add at least one name."; return; }
   $("#toast").textContent = rows.length + (rows.length === 1 ? " household." : " households.");
-  $("#out").innerHTML = `<table><thead><tr><th>Household</th>${VERSIONS.map(([k, n]) => `<th>${k.toUpperCase()}: ${n}</th>`).join("")}</tr></thead><tbody>
+  $("#out").innerHTML = `<table><thead><tr><th>Household</th>${VERSIONS.map(([, n]) => `<th>${n}</th>`).join("")}</tr></thead><tbody>
     ${rows.map((r, i) => `<tr><td class="who">${esc(r.greeting)}<span>${esc(r.list.join(", "))}</span></td>
       ${VERSIONS.map(([k]) => `<td><a href="${esc(r.links[k])}" target="_blank" rel="noopener">${esc(r.links[k].replace(/^https?:\/\//, "").slice(0, 46))}…</a>
         <div class="acts"><button class="small" data-i="${i}" data-k="${k}" data-what="link" type="button">Copy link</button>
@@ -112,7 +113,7 @@ $("#out").addEventListener("click", e => {
 
 $("#csv").addEventListener("click", () => {
   const q = s => '"' + String(s).replace(/"/g, '""') + '"';
-  const lines = [["Greeting", "Names", ...VERSIONS.map(([k, n]) => `${k.toUpperCase()} ${n}`)].map(q).join(",")]
+  const lines = [["Greeting", "Names", ...VERSIONS.map(([, n]) => n)].map(q).join(",")]
     .concat(rows.map(r => [r.greeting, r.list.join(", "), ...VERSIONS.map(([k]) => r.links[k])].map(q).join(",")));
   const url = URL.createObjectURL(new Blob(["﻿" + lines.join("\r\n")], { type: "text/csv" }));
   Object.assign(document.createElement("a"), { href: url, download: "wedding-personal-links.csv" }).click();
