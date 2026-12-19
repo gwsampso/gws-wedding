@@ -63,15 +63,19 @@ main::-webkit-scrollbar{display:none}
   width:100%;max-width:38rem;margin:0 auto;padding:5.5rem clamp(1.5rem,6vw,3rem) clamp(2.5rem,7vh,4rem)}
 
 /* ---------- Header, menu, dots ---------- */
-.top{position:fixed;inset:0 0 auto 0;z-index:30;display:flex;justify-content:space-between;align-items:center;
-  padding:1.25rem clamp(1.25rem,4vw,3rem);pointer-events:none;color:var(--forest);transition:color .6s var(--ease)}
+.top{position:fixed;inset:0 0 auto 0;z-index:30;display:flex;justify-content:space-between;align-items:flex-start;
+  padding:1.1rem clamp(1.25rem,4vw,3rem);pointer-events:none;color:var(--forest);transition:color .6s var(--ease)}
 [data-tone="light"] .top,.menu-open .top{color:var(--cream)}
 .top > *{pointer-events:auto}
-.mark{font-family:var(--display);font-size:1.3rem;letter-spacing:.06em;text-decoration:none;transition:opacity .6s var(--ease)}
-.mark em{font-style:italic}
+.mark{display:block;height:clamp(3.6rem,8vh,4.5rem);transition:opacity .6s var(--ease)}
+.mark img{display:block;height:100%;width:auto}
+.mark .on-cream{filter:drop-shadow(-.6px -.6px .7px rgba(80,84,40,.7)) drop-shadow(.7px .7px 0 #fff)}
+.mark .on-forest{filter:drop-shadow(-.6px -.6px .7px rgba(0,0,0,.75)) drop-shadow(.7px .7px 0 rgba(170,186,90,.5))}
+.mark .on-forest,[data-tone="light"] .mark .on-cream,.menu-open .mark .on-cream{display:none}
+[data-tone="light"] .mark .on-forest,.menu-open .mark .on-forest{display:block}
 [data-at="welcome"] .mark{opacity:0}
 .menu-btn{display:flex;align-items:center;gap:.8rem;background:none;border:0;color:inherit;
-  font:400 .7rem/1 var(--body);letter-spacing:.28em;text-transform:uppercase;cursor:pointer;padding:.6rem 0}
+  font:400 .7rem/1 var(--body);letter-spacing:.28em;text-transform:uppercase;cursor:pointer;padding:.6rem 0;margin-top:.35rem}
 .menu-btn i{display:block;width:26px;height:9px;position:relative}
 .menu-btn i::before,.menu-btn i::after{content:"";position:absolute;left:0;right:0;height:1px;background:currentColor;
   transition:transform .5s var(--ease)}
@@ -226,7 +230,11 @@ h1 em{font-style:italic;padding:0 .04em}
 <body data-at="welcome" data-tone="dark">
 
 <header class="top">
-  <a class="mark" href="#welcome" data-jump>R <em>&amp;</em> G</a>
+  <!-- Corner monogram: Rachel's artwork recoloured for the cream panels and for the forest panels. -->
+  <a class="mark" href="#welcome" data-jump aria-label="R and G, back to the start">
+    <img class="on-cream" src="img/mark-cream.webp" width="420" height="365" alt="">
+    <img class="on-forest" src="img/mark-forest.webp" width="420" height="365" alt="">
+  </a>
   <button class="menu-btn" id="menu-btn" type="button" aria-expanded="false" aria-controls="menu">
     <span id="menu-label">Menu</span><i aria-hidden="true"></i>
   </button>
