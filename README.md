@@ -89,12 +89,22 @@ There are three versions to choose from:
 - **QR code:** `invite/qr.svg`, pointing at `https://gwsampso.github.io/gws-wedding/`.
 - **Menus:** an earlier tall DL version (99 × 210 mm) was too narrow for an invitation but suits menus with guests' names. It's in the git history.
 
+## Personalised version (`for/`)
+
+At `/gws-wedding/for/?to=...`. The same site, opened from a personal link, starts on a green felt envelope addressed to the guests ("Gemma & Dale"), with the R & G pressed into it. Tapping it lifts the flap and opens onto the first panel, which greets them with "Dear Gemma & Dale". The rest is the main site, with the RSVP names filled in.
+
+- **One file:** `for/index.html`, a copy of the main page with the envelope added. Copy any wording changes across from `index.html` by hand.
+- **Images:** `for/img/envelope-felt.jpg` (made from the printed invitation's felt) and `for/img/monogram.webp` (Rachel's transparent R & G with its lighting evened out).
+- **Links:** the personal link maker has a Personalised column. The ready-made links for all 27 households are kept privately in the Wedding project (`claude/personal-links.md`), not in this repository, because each link carries the guests' names.
+- **Without a personal link** the envelope reads "Our family & friends" and the first panel is the same as the main site's.
+
 ## Other versions
 
 None of these are linked from the main site.
 
 | Link | What it is |
 |---|---|
+| `/gws-wedding/for/?to=...` | The personalised version: an envelope addressed to the guests, then the site (see above) |
 | `/gws-wedding/classic/` | The original black and brass site with Jackalope's photos (see [The classic version](#the-classic-version-classic)) |
 | `/gws-wedding/a/`, `/b/`, `/c/` | Three alternative looks for the classic site |
 | `/gws-wedding/d/`, `/e/` | Our story and The card, with personal links |

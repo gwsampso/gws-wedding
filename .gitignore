@@ -1,2 +1,3 @@
 # The guest list stays private: only scrambled codes (shared/guest-keys.js) are published.
 *.csv
+__pycache__/
