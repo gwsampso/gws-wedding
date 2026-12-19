@@ -4,12 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
-<meta name="theme-color" content="#90a357">
+<meta name="theme-color" content="#8fa554">
 <title>Rachel &amp; Glenn | 20 February 2027</title>
 <meta name="description" content="Rachel and Glenn are getting married at Jackalope, Mornington Peninsula, on Saturday 20 February 2027.">
 <link rel="preload" href="fonts/playfair-display-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/playfair-display-latin-400-italic.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="img/monogram.webp" as="image" type="image/webp">
+<link rel="preload" href="img/hero-portrait.webp" as="image" type="image/webp" media="(orientation:portrait)">
+<link rel="preload" href="img/hero-landscape.webp" as="image" type="image/webp" media="(orientation:landscape)">
 <style>
 /* Version Green. Pressed stationery: a monogram debossed into green felt, then panels of
    cream paper and deep forest, after Rachel's invitation sample and the flower mood
@@ -112,14 +113,18 @@ p{margin:0}
 .link:hover{opacity:.6}
 
 /* ---------- 1. Welcome: the monogram pressed into felt ---------- */
-.hero .content{align-items:center;text-align:center;gap:.9rem;max-width:none;padding-top:4rem;padding-bottom:5.2rem}
-.hero{background:#90a357 url(img/felt.jpg) center/420px}
-.hero::before{background:radial-gradient(120% 90% at 38% 22%,rgba(255,255,215,.09),rgba(40,52,0,.16) 85%);opacity:1;z-index:2}
-.mono{display:block;flex:none;height:min(38vh,66vw);width:auto;aspect-ratio:756/657;margin:0 0 .6rem;
-  filter:drop-shadow(-1px -1px 1.5px rgba(40,52,0,.4)) drop-shadow(1px 1.5px 0 rgba(226,240,160,.3));
-  -webkit-user-select:none;user-select:none;pointer-events:none}
-.js .mono{animation:press 2.4s var(--ease) .15s both}
-@keyframes press{from{opacity:0}}
+.hero .content{align-items:center;text-align:center;gap:.8rem;max-width:none;padding-bottom:4.6rem}
+/* The background is Rachel's monogram artwork: a tall image for portrait screens and a wide one
+   for landscape. Each is scaled to cover the screen, and the text starts just below the monogram:
+   the padding-top sums work out where the monogram's lower edge lands for any screen shape. */
+.hero{background:#8f9f4c url(img/hero-portrait.webp) 50% 25%/cover no-repeat}
+.hero::before{display:none}
+.hero .content{justify-content:flex-start;padding-top:calc(max(53vh,60.7vw + 25vh) + .9rem);
+  padding-top:calc(max(53dvh,60.7vw + 25dvh) + .9rem)}
+@media (orientation:landscape){
+  .hero{background-image:url(img/hero-landscape.webp);background-position:50% 30%}
+  .hero .content{padding-top:calc(max(59vh,18.2vw + 30vh) + .9rem);padding-top:calc(max(59dvh,18.2vw + 30dvh) + .9rem)}
+}
 .hero .content,.hero .cue{color:var(--cream);text-shadow:0 1px 2px rgba(40,52,0,.35)}
 h1{font-size:clamp(2.1rem,8.4vw,3.4rem);line-height:1.05}
 h1 em{font-style:italic;padding:0 .04em}
@@ -247,11 +252,8 @@ h1 em{font-style:italic;padding:0 .04em}
   <!-- 1. Welcome -->
   <section class="panel felt hero" id="welcome" data-title="Welcome" data-tone="dark">
     <div class="content">
-      <!-- The monogram is Rachel's own artwork with a transparent background (img/monogram.webp),
-           sitting on a felt texture made from the same artwork (img/felt.jpg). -->
-      <img class="mono" src="img/monogram.webp" width="756" height="657" alt="R &amp; G" fetchpriority="high">
-      <p class="eyebrow reveal" style="--d:2">Together with their families</p>
-      <h1 class="reveal" style="--d:3">Rachel <em>&amp;</em> Glenn</h1>
+      <p class="eyebrow reveal" style="--d:1">Together with their families</p>
+      <h1 class="reveal" style="--d:2">Rachel <em>&amp;</em> Glenn</h1>
       <p class="invite reveal" style="--d:4">invite you to celebrate their marriage</p>
       <p class="date reveal" style="--d:5">Saturday 20 February 2027<br>Jackalope, Mornington Peninsula</p>
     </div>
