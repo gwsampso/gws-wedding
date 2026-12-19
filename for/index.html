@@ -254,37 +254,49 @@ h1 em{font-style:italic;padding:0 .04em}
   .content{gap:1rem}
   .sheet dt,.sheet dd{padding:.55rem 0}
 }
-/* ---------- The envelope (landing) ---------- */
+/* ---------- The envelope (landing) ----------
+   Front first: the R & G and the guests' names. Tapping flips it to the back, where the R & G sits
+   on the flap and the names carry over, then the flap lifts and the envelope fades into the site. */
 .envelope-screen{position:fixed;inset:0;z-index:100;display:grid;place-items:center;align-content:center;gap:1.6rem;padding:1.5rem;
   background:radial-gradient(120% 85% at 50% 30%,#394416,#252d0e 80%);color:var(--cream);
   transition:opacity .9s var(--ease),visibility 0s .9s}
 .envelope-screen::before{content:"";position:absolute;inset:0;background:var(--grain);opacity:.6;pointer-events:none}
 .envelope-screen.gone{opacity:0;visibility:hidden}
 .envelope-screen > *{position:relative}
-.env-for{font:500 .68rem/1.7 var(--body);letter-spacing:.32em;text-transform:uppercase;color:var(--pear);margin:0;text-align:center}
-.envelope{position:relative;width:min(88vw,560px,calc(62vh * 1.45));aspect-ratio:1.45;padding:0;border:0;background:none;cursor:pointer;
-  perspective:1800px;color:inherit;font:inherit;-webkit-tap-highlight-color:transparent;transition:transform .6s var(--ease)}
-.envelope:hover{transform:translateY(-3px)}
+.env-for{font:500 .68rem/1.7 var(--body);letter-spacing:.32em;text-transform:uppercase;color:var(--pear);margin:0;text-align:center;
+  transition:opacity .5s var(--ease)}
+.envelope{position:relative;display:block;width:min(88vw,560px,calc(62vh * 1.45));aspect-ratio:1.45;padding:0;border:0;background:none;
+  cursor:pointer;perspective:2000px;color:inherit;font:inherit;-webkit-tap-highlight-color:transparent}
 .envelope:focus-visible{outline:1px solid var(--pear);outline-offset:8px}
-.env-body{position:absolute;inset:0;border-radius:5px;overflow:hidden;background:#8fa554 url(img/envelope-felt.jpg) center/cover;
+.env-turn{position:absolute;inset:0;transform-style:preserve-3d;transition:transform 1s cubic-bezier(.45,.05,.25,1)}
+.envelope:hover .env-turn{transform:translateY(-3px)}
+.env-face{position:absolute;inset:0;border-radius:5px;-webkit-backface-visibility:hidden;backface-visibility:hidden;transform-style:preserve-3d}
+.env-paper{position:absolute;inset:0;border-radius:5px;overflow:hidden;background:#8fa554 url(img/envelope-felt.jpg) center/cover;
   box-shadow:0 34px 60px -28px rgba(0,0,0,.75),0 2px 6px rgba(0,0,0,.25)}
-.env-folds{position:absolute;inset:0;width:100%;height:100%}
+.env-back{transform:rotateY(180deg)}
+.env-folds,.env-flap-edge{position:absolute;inset:0;width:100%;height:100%}
 .env-flap-wrap{position:absolute;inset:0 0 auto 0;height:56%;transform-origin:50% 0;transform-style:preserve-3d;
-  filter:drop-shadow(0 3px 4px rgba(36,46,8,.55));transition:transform 1s var(--ease) .3s;z-index:2}
+  filter:drop-shadow(0 3px 4px rgba(36,46,8,.55));transition:transform 1s var(--ease)}
 .env-flap{position:absolute;inset:0;clip-path:polygon(0 0,100% 0,50% 100%);border-radius:5px 5px 0 0;
   background:#8fa554 url(img/envelope-felt.jpg) 50% 0/100% auto;filter:brightness(.95)}
-.env-flap-edge{position:absolute;inset:0;width:100%;height:100%}
-.env-seal{position:absolute;left:50%;top:40%;width:31%;transform:translate(-50%,-50%);z-index:3;transition:opacity .45s var(--ease)}
-.env-seal img{display:block;width:100%;height:auto;
+.env-mono{position:absolute;left:50%;transform:translate(-50%,-50%)}
+.env-mono img{display:block;width:100%;height:auto;
   filter:drop-shadow(-1px -1px 1.2px rgba(40,52,0,.45)) drop-shadow(1px 1.4px 0 rgba(226,240,160,.35))}
-.env-names{position:absolute;left:8%;right:8%;top:70%;z-index:3;display:grid;gap:.35em;text-align:center;transition:opacity .45s var(--ease)}
+.env-front .env-mono{top:36%;width:30%}
+.env-back .env-mono{top:52%;width:19%;z-index:3;transition:opacity .3s var(--ease)}   /* inside the flap's triangle */
+.env-names{position:absolute;left:8%;right:8%;display:grid;gap:.35em;text-align:center;transition:opacity .5s var(--ease)}
+.env-front .env-names{top:66%}
+.env-back .env-names{top:72%}
 .env-names strong{font:italic 400 clamp(1.25rem,5.2vw,2rem)/1.15 var(--display);text-shadow:0 1px 2px rgba(40,52,0,.35)}
+.env-back .env-names strong{font-size:clamp(1.05rem,4.2vw,1.6rem)}
 .env-names span{font:500 clamp(.55rem,1.8vw,.68rem)/1.6 var(--body);letter-spacing:.3em;text-transform:uppercase}
-.env-hint{font:500 .64rem/1 var(--body);letter-spacing:.32em;text-transform:uppercase;margin:0;animation:breathe 2.6s ease-in-out infinite}
+.env-hint{font:500 .64rem/1 var(--body);letter-spacing:.32em;text-transform:uppercase;margin:0;animation:breathe 2.6s ease-in-out infinite;
+  transition:opacity .4s var(--ease)}
 @keyframes breathe{50%{opacity:.45}}
-.opening .env-seal,.opening .env-names{opacity:0}
+.flipped .env-turn,.flipped .envelope:hover .env-turn{transform:rotateY(180deg)}
+.flipped .env-hint{animation:none;opacity:0}
+.opening .env-for,.opening .env-back .env-mono{opacity:0}
 .opening .env-flap-wrap{transform:rotateX(178deg)}
-.opening .env-hint{animation:none;opacity:0}
 .sealed .hero .reveal{opacity:0 !important;transform:translateY(20px) !important}
 
 @media (prefers-reduced-motion:reduce){
@@ -299,19 +311,31 @@ h1 em{font-style:italic;padding:0 .04em}
 <div class="envelope-screen" id="envelope-screen">
   <p class="env-for">An invitation for</p>
   <button class="envelope" id="envelope" type="button" aria-label="Open your invitation">
-    <span class="env-body" aria-hidden="true">
-      <svg class="env-folds" viewBox="0 0 145 100" preserveAspectRatio="none">
-        <path d="M0 100 L72.5 50 L145 100" fill="none" stroke="rgba(36,46,8,.28)" stroke-width=".5" vector-effect="non-scaling-stroke"/>
-        <path d="M0 100.6 L72.5 51.2 L145 100.6" fill="none" stroke="rgba(226,240,160,.22)" stroke-width=".5" vector-effect="non-scaling-stroke"/>
-      </svg>
+    <span class="env-turn">
+      <!-- Front: the R & G and the guests' names -->
+      <span class="env-face env-front">
+        <span class="env-paper" aria-hidden="true"></span>
+        <span class="env-mono" aria-hidden="true"><img src="img/monogram.webp" width="700" height="602" alt=""></span>
+        <span class="env-names"><strong class="env-to">Our family &amp; friends</strong><span>Saturday 20 February 2027</span></span>
+      </span>
+      <!-- Back: the flap with the R & G inside its triangle; the names carry over -->
+      <span class="env-face env-back" aria-hidden="true">
+        <span class="env-paper">
+          <svg class="env-folds" viewBox="0 0 145 100" preserveAspectRatio="none">
+            <path d="M0 100 L72.5 50 L145 100" fill="none" stroke="rgba(36,46,8,.28)" stroke-width=".5" vector-effect="non-scaling-stroke"/>
+            <path d="M0 100.6 L72.5 51.2 L145 100.6" fill="none" stroke="rgba(226,240,160,.22)" stroke-width=".5" vector-effect="non-scaling-stroke"/>
+          </svg>
+        </span>
+        <span class="env-names"><strong class="env-to">Our family &amp; friends</strong></span>
+        <span class="env-flap-wrap"><span class="env-flap"></span>
+          <svg class="env-flap-edge" viewBox="0 0 145 56" preserveAspectRatio="none">
+            <path d="M0 0 L72.5 56 L145 0" fill="none" stroke="rgba(36,46,8,.35)" stroke-width="1" vector-effect="non-scaling-stroke"/>
+            <path d="M.8 0 L72.5 55 L144.2 0" fill="none" stroke="rgba(232,242,170,.35)" stroke-width="1" vector-effect="non-scaling-stroke"/>
+          </svg>
+          <span class="env-mono"><img src="img/monogram.webp" width="700" height="602" alt=""></span>
+        </span>
+      </span>
     </span>
-    <span class="env-flap-wrap" aria-hidden="true"><span class="env-flap"></span>
-      <svg class="env-flap-edge" viewBox="0 0 145 56" preserveAspectRatio="none">
-        <path d="M0 0 L72.5 56 L145 0" fill="none" stroke="rgba(36,46,8,.35)" stroke-width="1" vector-effect="non-scaling-stroke"/>
-        <path d="M.8 0 L72.5 55 L144.2 0" fill="none" stroke="rgba(232,242,170,.35)" stroke-width="1" vector-effect="non-scaling-stroke"/>
-      </svg></span>
-    <span class="env-seal" aria-hidden="true"><img src="img/monogram.webp" width="700" height="602" alt=""></span>
-    <span class="env-names"><strong id="env-to">Our family &amp; friends</strong><span>Saturday 20 February 2027</span></span>
   </button>
   <p class="env-hint">Tap to open</p>
 </div>
@@ -422,7 +446,7 @@ document.documentElement.classList.add("js");
 const guest = Invite.readGuest();
 if (guest) {
   // The envelope and the first panel are addressed to the guests.
-  $("#env-to").textContent = guest.greeting;
+  $$(".env-to").forEach(el => { el.textContent = guest.greeting; });
   $("#hero-greeting").textContent = "Dear " + guest.greeting;
   document.title = "For " + guest.greeting + " | Rachel & Glenn";
 }
@@ -434,14 +458,18 @@ Invite.mountRSVP($("#rsvp-box"), { version: "Personalised", guest });
 document.documentElement.classList.add("sealed");
 const envScreen = $("#envelope-screen"), envelope = $("#envelope");
 function openEnvelope() {
-  if (envScreen.classList.contains("opening")) return;
-  envScreen.classList.add("opening");
+  if (envScreen.classList.contains("flipped")) return;
   const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
-  setTimeout(() => {
-    envScreen.classList.add("gone");
+  const wait = ms => new Promise(r => setTimeout(r, still ? 30 : ms));
+  envScreen.classList.add("flipped");                      // turn it over: front to back
+  wait(1900).then(() => {                                  // a moment to see the back
+    envScreen.classList.add("opening");                    // lift the flap
+    return wait(1150);
+  }).then(() => {
+    envScreen.classList.add("gone");                       // fade into the site
     document.documentElement.classList.remove("sealed");
     setTimeout(() => envScreen.remove(), 950);
-  }, still ? 50 : 1250);
+  });
 }
 envelope.addEventListener("click", openEnvelope);
 
