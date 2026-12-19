@@ -73,8 +73,6 @@ window.Invite = (() => {
               <input id="rs-d${i}" class="rsvp-diet" type="text" autocomplete="off" placeholder="${i === 0 ? "Allergies, vegetarian, anything we should know" : ""}"></div>
           </fieldset>`).join("")}
         ${invited && invited.length > 1 ? `<p class="rsvp-hint">If someone can't make it, just clear their name.</p>` : ""}
-        <div class="rsvp-field rsvp-note"><label for="rs-note">A note for us <span>optional</span></label>
-          <textarea id="rs-note" rows="2"></textarea></div>
         <input class="rsvp-hp" type="text" tabindex="-1" autocomplete="off" aria-hidden="true">
         <div class="rsvp-actions">
           <button class="rsvp-send" type="submit">Send reply</button>
@@ -117,8 +115,6 @@ window.Invite = (() => {
         payload[`Guest ${i + 1}`] = p.name;
         payload[`Guest ${i + 1} dietaries`] = p.diet || "None";
       });
-      const note = tidy(form.querySelector("#rs-note").value);
-      payload["Note"] = note || "None";
       if (invited) {
         const dropped = invited.filter(n => !names.includes(n));
         const added = names.filter(n => !invited.includes(n));
