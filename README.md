@@ -70,7 +70,7 @@ All three are the same shape, so the design is identical, just scaled.
 
 - **Files to print:** `invite/rachel-glenn-invitation-A5.pdf`, `-A6.pdf` and `-5x7.pdf`. Each has two pages: page 1 is the front, page 2 the back. Print double-sided. The PDFs contain no shadows or transparency, because Officeworks' preview turned an earlier version's text shadows into dark boxes.
 - **Source:** `invite/index.html`. Open it in a browser and choose a size at the top (`?size=A5`, `A6` or `5x7`); a dashed line marks the safe area for text. To make a new PDF after changing the wording: Print, Save as PDF, margins None, background graphics on.
-- **Backgrounds:** `invite/front-*.jpg` and `invite/back-*.jpg`, made at 300 dpi by `python3 invite/build_backgrounds.py`. The front bakes Rachel's felt R & G artwork (`invite/src/monogram-felt.webp`) into plain felt, so each side of the PDF is one flat image.
+- **Backgrounds:** `invite/front-*.jpg` and `invite/back-*.jpg`, made at 300 dpi by `python3 invite/build_backgrounds.py`. The felt comes from the phone artwork, joined with soft blends so no seams show. On the front, Rachel's transparent R & G (`invite/src/monogram-transparent.webp`) is pressed into that same felt, so the whole card shares one texture and each side of the PDF is one flat image.
 - **QR code:** `invite/qr.svg`, pointing at `https://gwsampso.github.io/gws-wedding/`.
 - **Menus:** the earlier tall DL version (99 × 210 mm) was too narrow for an invitation but suits menus with guests' names. It's in the git history.
 

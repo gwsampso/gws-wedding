@@ -2,9 +2,10 @@
 
     python3 invite/build_backgrounds.py
 
-The front bakes Rachel's R & G artwork (src/monogram-felt.webp) into plain felt taken from the
-phone artwork, so each side of the PDF is one flat image with no transparency. Sizes include
-the printer's bleed.
+The felt comes from the phone artwork. On the front, Rachel's transparent R & G
+(src/monogram-transparent.webp) is laid onto that same felt with a soft pressed edge, so the
+whole card shares one texture. Each side of the PDF is one flat image with no transparency.
+Sizes include the printer's bleed.
 """
 from pathlib import Path
 from PIL import Image
@@ -22,13 +23,26 @@ MONO_WIDTH = 0.60   # letters as a share of the trim width
 MONO_TOP = 0.15     # top of the letters as a share of the trim height
 MM = 300 / 25.4
 
-MONOGRAM = np.asarray(Image.open(HERE / "src" / "monogram-felt.webp").convert("RGB")).astype(np.float32)
-LETTERS = (216, 932, 136, 753)          # x0, x1, y0, y1 of the letters in that image
+LETTERS = Image.open(HERE / "src" / "monogram-transparent.webp").convert("RGBA")
+LETTERS = LETTERS.crop(LETTERS.getchannel("A").point(lambda v: 255 if v > 8 else 0).getbbox())
 PHONE = Image.open(ROOT / "img" / "hero-portrait.webp").convert("RGB")
 
 
 def blur(x, sigma):
     return np.stack([gaussian_filter(x[..., c], sigma) for c in range(3)], -1)
+
+
+def _join(a, b, overlap, axis):
+    """Join two felt tiles along an axis with a soft blend that keeps the grain's contrast."""
+    if axis == 1:
+        return _join(a.transpose(1, 0, 2), b.transpose(1, 0, 2), overlap, 0).transpose(1, 0, 2)
+    t = np.linspace(0, 1, overlap)[:, None, None]
+    wa, wb = 1 - t, t
+    A, B = a[-overlap:], b[:overlap]
+    lowA, lowB = blur(A, 12), blur(B, 12)
+    detail = ((A - lowA) * wa + (B - lowB) * wb) / np.sqrt(wa ** 2 + wb ** 2)
+    mid = lowA * wa + lowB * wb + detail
+    return np.concatenate([a[:-overlap], mid, b[overlap:]], 0)
 
 
 def felt(w, h):
@@ -38,36 +52,51 @@ def felt(w, h):
     # That lower felt sits in shadow; lift it to the colour of the felt around the phone monogram.
     upper = a[int(a.shape[0] * 0.05):int(a.shape[0] * 0.6)].reshape(-1, 3).mean(0)
     plain = plain * (upper / plain.reshape(-1, 3).mean(0))
-    col, i = [], 0
-    while sum(r.shape[0] for r in col) < h:
-        col.append(plain if i % 2 == 0 else plain[::-1]); i += 1
-    col = np.concatenate(col, 0)[:h]
-    row, j = [], 0
-    while sum(c.shape[1] for c in row) < w:
-        row.append(col if j % 2 == 0 else col[:, ::-1]); j += 1
-    return np.concatenate(row, 1)[:, :w]
+    # Even out its broad light so tiles meet at the same brightness.
+    plain = plain - blur(plain, 150) + plain.reshape(-1, 3).mean(0)
+    overlap = 260
+    # Stack tiles downwards (each one flipped side to side, so neighbours never mirror each other),
+    # then across (each flipped top to bottom).
+    col, i = plain, 1
+    while col.shape[0] < h:
+        col = _join(col, plain[:, ::-1] if i % 2 else plain, overlap, 0); i += 1
+    col = col[:h]
+    row, j = col, 1
+    while row.shape[1] < w:
+        row = _join(row, col[::-1] if j % 2 else col, overlap, 1); j += 1
+    return row[:, :w]
 
 
 def front(w, h, trim_w, bleed):
     base = felt(w, h)
-    mx, my = 110, 90                                      # felt kept around the letters
-    x0, x1, y0, y1 = LETTERS
-    patch = MONOGRAM[y0 - my:y1 + my, x0 - mx:x1 + mx]
-    s = MONO_WIDTH * trim_w / (x1 - x0)
-    pw, ph = round(patch.shape[1] * s), round(patch.shape[0] * s)
-    patch = np.asarray(Image.fromarray(patch.astype(np.uint8)).resize((pw, ph), Image.LANCZOS)).astype(np.float32)
-    px = (w - pw) // 2
-    py = round(bleed + MONO_TOP * (h - 2 * bleed) - my * s)
-    region = base[py:py + ph, px:px + pw]
-    # Keep the patch's fine detail (letters and grain) but take the broad light and colour from the base.
-    sigma = 45 * s
-    merged = blur(region, sigma) + (patch - blur(patch, sigma))
-    # Feather the edges so the patch melts into the felt around it.
-    yy, xx = np.mgrid[0:ph, 0:pw]
-    edge = np.minimum(np.minimum(xx / (mx * s), (pw - 1 - xx) / (mx * s)),
-                      np.minimum(yy / (my * s), (ph - 1 - yy) / (my * s))).clip(0, 1)
-    edge = (edge * edge * (3 - 2 * edge))[..., None]
-    base[py:py + ph, px:px + pw] = region * (1 - edge) + merged * edge
+    # Letters, scaled so they span MONO_WIDTH of the trim width, centred.
+    lw = round(MONO_WIDTH * trim_w)
+    lh = round(LETTERS.height * lw / LETTERS.width)
+    letters = np.asarray(LETTERS.resize((lw, lh), Image.LANCZOS)).astype(np.float32)
+    x0 = (w - lw) // 2
+    y0 = round(bleed + MONO_TOP * (h - 2 * bleed))
+    pad = round(0.03 * lw)                      # room for the pressed edge around the letters
+    region = base[y0 - pad:y0 + lh + pad, x0 - pad:x0 + lw + pad]
+    a = np.zeros(region.shape[:2], np.float32)
+    a[pad:pad + lh, pad:pad + lw] = letters[..., 3] / 255
+    col = np.zeros_like(region)
+    col[pad:pad + lh, pad:pad + lw] = letters[..., :3]
+
+    # The artwork is lit from the top left, so the & and G are darker than the R. Remove that broad
+    # lighting and give the letters the felt's own colour, keeping their fine detail and bevel.
+    sig = 0.06 * lw
+    wsum = gaussian_filter(a, sig)[..., None] + 1e-4
+    local = np.stack([gaussian_filter(col[..., c] * a, sig) for c in range(3)], -1) / wsum
+    letters_rgb = blur(region, sig) + (col - local) * 1.15 - 4      # a touch deeper than the felt
+
+    # Pressed into the felt: a soft shadow just above-left of each edge, a fine lit edge below-right.
+    d = max(1, round(0.0022 * lw))
+    shift = lambda m, dy, dx: np.roll(np.roll(m, dy, 0), dx, 1)
+    shade = (gaussian_filter(shift(a, -d, -d), 1.4 * d) * (1 - a))[..., None]
+    lit = (gaussian_filter(shift(a, d, d), 0.6 * d) * (1 - a))[..., None]
+    out = region * (1 - 0.30 * shade) + (np.array([226, 238, 160]) - region) * (0.35 * lit)
+    out = out * (1 - a[..., None]) + letters_rgb * a[..., None]
+    base[y0 - pad:y0 + lh + pad, x0 - pad:x0 + lw + pad] = out
     return base
 
 
