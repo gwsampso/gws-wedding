@@ -2,7 +2,10 @@
    Shared by d/ (Our story), e/ (The card) and links/ (the link maker).
 
    Personal links: the guest's names travel inside the link itself
-   (?to=...), so no guest list is stored anywhere on the site.
+   (?to=...).
+   Guest list: every reply is checked against shared/guest-keys.js, which
+   holds only scrambled codes of the invited names (built by
+   tools/build_guest_keys.py), never the names themselves.
    RSVP: one form, emailed through FormSubmit in the same layout as the
    main site's replies.
    ===================================================================== */
@@ -29,6 +32,24 @@ window.Invite = (() => {
   // For comparing names only: ignores capitals, accents, spaces and punctuation, so "Rachel O'Dwyer",
   // "rachel o’dwyer" and "Rachel ODwyer" all match, as do "Mel van der Pleog" and "Mel Van-der-Pleog".
   const nameKey = s => String(s || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]/g, "");
+
+  /* ---------- guest list ---------- */
+  const sha = async text => {
+    const bytes = new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(text)));
+    return [...bytes].map(b => b.toString(16).padStart(2, "0")).join("").slice(0, 16);
+  };
+  // true if the name is on the guest list, false if not, null if the check can't run in this browser.
+  // Tries each way of splitting the name into first name(s) and surname(s), skipping any middle
+  // names, so "Rachel Anne O'Dwyer" and "Mel van der Ploeg" both match.
+  async function onGuestList(name) {
+    const list = window.GUEST_KEYS;
+    if (!list || !window.crypto || !crypto.subtle) return null;
+    const parts = tidy(name).split(" ").map(nameKey).filter(Boolean);
+    for (let j = 1; j < parts.length; j++)
+      for (let k = j; k < parts.length; k++)
+        if (list.codes.includes(await sha(list.salt + parts.slice(0, j).join("") + parts.slice(k).join("")))) return true;
+    return false;
+  }
 
   function greetingFor(names) {
     const firsts = names.map(n => tidy(n).split(" ")[0]).filter(Boolean);
@@ -87,7 +108,11 @@ window.Invite = (() => {
 
     const form = el.querySelector("form"), status = el.querySelector(".rsvp-status"), send = el.querySelector(".rsvp-send");
     const say = (msg, bad) => { status.textContent = msg; status.classList.toggle("bad", !!bad); };
-    form.addEventListener("input", () => { form.querySelectorAll("[aria-invalid]").forEach(i => i.removeAttribute("aria-invalid")); say(""); });
+    let confirmed = "";   // names the guest chose to send even though they aren't on the list
+    form.addEventListener("input", () => {
+      form.querySelectorAll("[aria-invalid]").forEach(i => i.removeAttribute("aria-invalid"));
+      say(""); confirmed = ""; send.textContent = "Send reply";
+    });
 
     form.addEventListener("submit", async e => {
       e.preventDefault();
@@ -116,6 +141,19 @@ window.Invite = (() => {
       }
 
       const names = coming.map(p => p.name);
+
+      // Guest list: ask the guest to check a name we can't find, but let them send anyway.
+      const found = await Promise.all(coming.map(p => onGuestList(p.name)));
+      const missing = coming.filter((p, i) => found[i] === false);
+      const tried = names.map(nameKey).join("|");
+      if (missing.length && confirmed !== tried) {
+        confirmed = tried;
+        missing.forEach(p => p.input.setAttribute("aria-invalid", "true"));
+        missing[0].input.focus();
+        send.textContent = "Send anyway";
+        return say(`We couldn't find ${missing.map(p => p.name).join(" or ")} on our guest list. Check the spelling, or send anyway.`, true);
+      }
+
       const payload = {
         _subject: "Wedding RSVP: " + names.join(" and "),
         _template: "table",
@@ -125,15 +163,18 @@ window.Invite = (() => {
         payload[`Guest ${i + 1}`] = p.name;
         payload[`Guest ${i + 1} dietaries`] = p.diet || "None";
       });
+      payload["Guest list check"] = found.includes(null) ? "Couldn't check in this browser"
+        : missing.length ? "CHECK: not on the guest list: " + missing.map(p => p.name).join(", ")
+        : (coming.length > 1 ? "All on the guest list" : "On the guest list");
       if (invited) {
         const sent = names.map(nameKey), expected = invited.map(nameKey);
         const dropped = invited.filter(n => !sent.includes(nameKey(n)));
         const added = names.filter(n => !expected.includes(nameKey(n)));
         payload["Invitation"] = invited.join(", ");
-        payload["Guest list check"] = !dropped.length && !added.length ? "Replied as invited"
+        payload["Invitation check"] = !dropped.length && !added.length ? "Replied as invited"
           : "CHECK: " + [dropped.length && "not coming: " + dropped.join(", "), added.length && "name changed or added: " + added.join(", ")].filter(Boolean).join("; ");
       } else {
-        payload["Guest list check"] = "CHECK: replied without a personal link";
+        payload["Invitation check"] = "Replied without a personal link";
       }
       payload["Version"] = version;
       payload["Received"] = new Date().toLocaleString("en-AU", { timeZone: "Australia/Melbourne", dateStyle: "full", timeStyle: "short" });

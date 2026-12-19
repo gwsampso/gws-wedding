@@ -47,7 +47,21 @@ Apps keep a copy of a preview they have already shown. A link sent before these 
 
 The form is built by `shared/invite.js`. Make a personal link for each household at **`/gws-wedding/links/`** (see [Personal links](#personal-links)); opened from one, the site greets the guest with "Dear ..." and fills in their names. A plain link without `?to=` still works. Every reply is emailed through FormSubmit to the RSVP inbox, marked `Version: Green`.
 
-Unlike the classic site, the main site doesn't hold a list of guest names to check against. The personal link carries the names, and each reply says whether the guest replied as invited.
+Every reply is checked against the guest list:
+
+- **Name rules:** each guest needs a first name and a surname of at least two letters ("Tim" or "Tim M" gets a friendly prompt to add a surname). Dietary requirements are optional.
+- **On the list?** If a name isn't on the guest list, the guest is asked to check the spelling and can then tap **Send anyway**. Matching ignores capitals, accents, spaces and punctuation, accepts either first name and either surname from the list, and skips middle names, so "rachel o’dwyer", "Rachel Anne O'Dwyer" and "Melissa van der ploeg" all match.
+- **What the email says:** **Guest list check** ("All on the guest list", or "CHECK: not on the guest list: ..."), and **Invitation check** ("Replied as invited", what changed from the personal link, or "Replied without a personal link").
+
+### Updating the guest list
+
+The guest list lives in the Wedding project as `people list.csv` (one household per row, up to two people, each with First, Other First, Surname, Alt surname). It is **never committed**: `.gitignore` excludes CSV files, because the repository is public. After changing it, run:
+
+```
+python3 tools/build_guest_keys.py "people list.csv"
+```
+
+This writes `shared/guest-keys.js`, which holds only a short scrambled code (SHA-256) for each way each guest's name could be written, never the names. Commit that file. The scrambling stops anyone reading the guest list from the page source; it would not stop a determined person guessing names one by one.
 
 ## Putting it online
 
@@ -75,12 +89,22 @@ There are three versions to choose from:
 - **QR code:** `invite/qr.svg`, pointing at `https://gwsampso.github.io/gws-wedding/`.
 - **Menus:** an earlier tall DL version (99 × 210 mm) was too narrow for an invitation but suits menus with guests' names. It's in the git history.
 
+## Personalised version (`for/`)
+
+At `/gws-wedding/for/?to=...`. The same site, opened from a personal link, starts on the front of a green felt envelope: the R & G pressed into it and the guests' names ("Gemma & Dale"). Tapping it turns the envelope over to the back, where the R & G sits on the flap. The flap lifts, showing the R & G again on its inside and the V-shaped opening of the envelope's pocket, and a card of the site itself (its light felt and R & G) slides up out of it. The envelope is a deeper moss felt on the darkest forest background, so the card stands out. Then the envelope eases forward and dissolves while the first panel settles into place behind it, which greets them with "Dear Gemma & Dale". The rest is the main site, with the RSVP names filled in.
+
+- **One file:** `for/index.html`, a copy of the main page with the envelope added. Copy any wording changes across from `index.html` by hand.
+- **Images:** `for/img/envelope-moss.jpg` and `for/img/monogram-moss.webp`, the envelope's moss felt and R & G. They're darkened from `for/img/envelope-felt.jpg` (made from the printed invitation's felt) and `for/img/monogram.webp` (Rachel's transparent R & G with its lighting evened out).
+- **Links:** the personal link maker has a Personalised column. The ready-made links for all 27 households are kept privately in the Wedding project (`claude/personal-links.md`), not in this repository, because each link carries the guests' names.
+- **Without a personal link** the envelope reads "Our family & friends" and the first panel is the same as the main site's.
+
 ## Other versions
 
 None of these are linked from the main site.
 
 | Link | What it is |
 |---|---|
+| `/gws-wedding/for/?to=...` | The personalised version: an envelope addressed to the guests, then the site (see above) |
 | `/gws-wedding/classic/` | The original black and brass site with Jackalope's photos (see [The classic version](#the-classic-version-classic)) |
 | `/gws-wedding/a/`, `/b/`, `/c/` | Three alternative looks for the classic site |
 | `/gws-wedding/d/`, `/e/` | Our story and The card, with personal links |
@@ -225,7 +249,7 @@ Two different takes on the invitation, both in the classic site's black and bras
 
 The main site, D and E greet each guest by name and fill in their RSVP when opened from a personal link (`…/gws-wedding/?to=…`). Make the links at **`/gws-wedding/links/`**: paste one household per line (`Mark Sampson, Cheryl Sampson`), optionally followed by `| Greeting`. It gives you a link and a ready-to-send message for each household, plus a CSV of them all.
 
-The names travel inside the link, so the site never stores a guest list. A plain link without `?to=` still works and greets "Our family & friends". Replies arrive in the RSVP inbox with two extra lines: **Invitation** (who the link was for) and **Guest list check**, which flags anyone who cleared their name ("not coming") or changed it. Replies sent without a personal link are flagged too.
+A plain link without `?to=` still works and greets "Our family & friends". Replies arrive in the RSVP inbox with **Invitation** (who the link was for), **Invitation check**, which flags anyone who cleared their name ("not coming") or changed it, and **Guest list check** (see [RSVP and personal links](#rsvp-and-personal-links)).
 
 The shared code for the links and the form is `shared/invite.js`.
 
