@@ -1,11 +1,90 @@
 # Rachel & Glenn wedding website
- 
-A single-page wedding site for Saturday 20 February 2027 at Jackalope, Mornington Peninsula. Everything (layout, styling, script) lives in one file: `index.html`. There is no build step and nothing to install.
- 
+
+The wedding site for Saturday 20 February 2027 at Jackalope, Mornington Peninsula, live at **https://gwsampso.github.io/gws-wedding/**. There is no build step and nothing to install.
+
+The main site is the green version Rachel chose: `index.html` at the top of the repository. The earlier black and brass site is kept at `classic/`, alongside the other versions listed under [Other versions](#other-versions).
+
 ## What is on the page
- 
+
+Styled after Rachel's invitation sample (a monogram pressed into green felt) and the Salt Flower mood board. After the green opening screen, the panels alternate between paper white and deep forest. Five full-screen panels snap one at a time as you scroll, with no photos:
+
+| Panel | Section id | Look and contents |
+|---|---|---|
+| Welcome | `#welcome` | Rachel's R & G pressed into green felt; names, "invite you to celebrate their marriage", date, venue |
+| The Invitation | `#invitation` | Cream card: a short letter from Rachel and Glenn |
+| The Day | `#the-day` | Deep forest: run sheet (one line per time) and dress code (semi-formal) |
+| The Place | `#the-place` | Cream card: Jackalope, "on a terrace overlooking the vines", address, Maps link |
+| RSVP | `#rsvp` | Deep forest: reply form |
+
+The Menu button (top right) opens a full-screen overlay for jumping between panels. On desktop there are also small dots down the right-hand side. On panels 2 to 5 a small pressed R & G sits in the top-left corner and links back to the start.
+
+## Files
+
+| Path | What it is |
+|---|---|
+| `index.html` | The whole page: layout, styling, wording and script |
+| `img/hero-portrait.webp`, `img/hero-landscape.webp` | The opening panel's background: Rachel's R & G on felt, upright for phones and wide for computers. The text starts just below the monogram on any screen shape. If a replacement image moves the monogram, adjust the `padding-top` sums beside `.hero` in the `<style>` block |
+| `img/mark-cream.webp`, `img/mark-forest.webp` | The corner R & G, recoloured for the cream panels and for the forest panels and menu |
+| `fonts/` | Playfair Display (headings) and Work Sans (body), stored here so the page doesn't depend on Google Fonts. Both are under the SIL Open Font License (licence files alongside) |
+| `icons/` | Tab icon (`favicon.ico`, `favicon-32.png`), home-screen icon (`apple-touch-icon.png`, `icon-192.png`, `icon-512.png`) and the link preview picture (`share.jpg`) |
+| `site.webmanifest` | Name, colour and icons used when the site is added to a phone's home screen |
+| `shared/invite.js` | The RSVP form, the reply-by date and personal links, shared with D and E |
+| `green/index.html` | Sends old `/green/` links, including personal ones, on to the main address |
+
+## Link preview and icons
+
+When the link is shared in Messages, WhatsApp, Facebook and similar apps, they show a preview card with the R & G on felt (`icons/share.jpg`), the title "Rachel & Glenn" and a line about the day. These come from the `og:` tags near the top of `index.html`; the image address there must be the full web address.
+
+Apps keep a copy of a preview they have already shown. A link sent before these tags existed may keep its old blue look in that conversation; sending it again in a new conversation, or adding `?v=2` to the end, gets a fresh preview.
+
+## Editing
+
+- **Words:** plain text inside `index.html`. Each panel is marked with a comment such as `<!-- 3. The day -->`. The invitation letter is the paragraph with `class="letter"`; the run sheet is the block starting `<dl class="sheet"`.
+- **Colours:** the five named colours at the top of the `<style>` block under `:root`: `--felt`, `--forest`, `--moss`, `--pear` (only used for small accents on the forest panels) and `--cream`.
+- **Reply-by date:** `rsvpBy` in `shared/invite.js`. It also changes D and E.
+
+## RSVP and personal links
+
+The form is built by `shared/invite.js`. Make a personal link for each household at **`/gws-wedding/links/`** (see [Personal links](#personal-links)); opened from one, the site greets the guest with "Dear ..." and fills in their names. A plain link without `?to=` still works. Every reply is emailed through FormSubmit to the RSVP inbox, marked `Version: Green`.
+
+Unlike the classic site, the main site doesn't hold a list of guest names to check against. The personal link carries the names, and each reply says whether the guest replied as invited.
+
+## Putting it online
+
+GitHub Pages serves the repository's `main` branch. Any change merged into `main` goes live within a minute or two. The page asks search engines not to index it, so it will only be found by people you send the link to.
+
+## Printed invitation (`invite/`)
+
+A two-sided printed card for posting, in the same green felt as the website's opening panel.
+
+- **Front:** the R & G, names, date and venue, with "Details & RSVP overleaf" at the bottom. There is no menu or scroll cue.
+- **Back:** plain felt with "More details & RSVP" and a QR code that opens the website, plus the web address for anyone who can't scan.
+- **Size:** DL, 99 × 210 mm, which fits a standard DL envelope (110 × 220 mm) and is close to the shape of a phone screen.
+- **Files to print:** `invite/rachel-glenn-invitation-DL.pdf` (preferred; page 1 front, page 2 back) or the 300 dpi JPGs `invite/rachel-glenn-invitation-DL-front.jpg` and `-back.jpg`. All include 3 mm bleed on every side, so each side is 105 × 216 mm and is trimmed to 99 × 210 mm. Print double-sided.
+- **Source:** `invite/index.html`. Open it in a browser to see both sides, with a dashed line marking the safe area for text. To make a new PDF after changing the wording: Print, Save as PDF, margins None, background graphics on.
+- **QR code:** `invite/qr.svg`, pointing at `https://gwsampso.github.io/gws-wedding/`.
+- **Backgrounds:** `invite/felt-print.jpg` (front) and `invite/felt-back.jpg` (back) are made from the phone artwork, enlarged for print. A higher-resolution export of the artwork would give crisper lettering.
+
+## Other versions
+
+None of these are linked from the main site.
+
+| Link | What it is |
+|---|---|
+| `/gws-wedding/classic/` | The original black and brass site with Jackalope's photos (see [The classic version](#the-classic-version-classic)) |
+| `/gws-wedding/a/`, `/b/`, `/c/` | Three alternative looks for the classic site |
+| `/gws-wedding/d/`, `/e/` | Our story and The card, with personal links |
+| `/gws-wedding/quest/` | The 8-bit invitation |
+| `/gws-wedding/links/` | The personal link maker |
+
+## The classic version (`classic/`)
+
+The original single-page site, now at `/gws-wedding/classic/`. Everything lives in `classic/index.html`, and versions A, B and C are built from it.
+
+### What is on the page
+
 Five full-screen panels that snap one at a time as you scroll:
- 
+
 | Panel | Section id | Contents |
 |---|---|---|
 | Welcome | `#welcome` | Names, "invite you to celebrate their marriage", date, venue |
@@ -14,26 +93,13 @@ Five full-screen panels that snap one at a time as you scroll:
 | The Place | `#the-place` | About Jackalope, address, Maps link |
 | RSVP | `#rsvp` | Reply form |
 
-There are also three alternative looks at `a/`, `b/` and `c/` (see [Versions A, B and C](#versions-a-b-and-c-a-b-c)), two different takes at `d/` and `e/` with personal links (see [Version D and E](#version-d-our-story-d-and-version-e-the-card-e)), a green version at `green/` in Rachel's invitation style (see [Version Green](#version-green-green)), and a separate page at `quest/` (see [The 8-bit invitation](#the-8-bit-invitation-quest) below). The main site does not link to any of them.
- 
+
 The Menu button (top right) opens a full-screen overlay for jumping between panels. On desktop there are also small dots down the right-hand side.
- 
-## Viewing it
- 
-- **On your computer:** double-click `index.html` to open it in a browser.
-- **In Claude's preview:** the layout works but the photos will not show, because the preview blocks images from outside websites. This is a preview limitation, not a fault in the page.
-## Putting it online
- 
-Any static host works. The simplest options:
- 
-- **Netlify Drop** (app.netlify.com/drop): drag the file in and you get a link.
-- **GitHub Pages** or **Cloudflare Pages:** put `index.html` in a repository and enable Pages.
-Keep the file named `index.html` so it loads at the root of the link. The page asks search engines not to index it, so it will only be found by people you send the link to.
- 
-## Settings you are likely to change
- 
-Search `index.html` for `const CONFIG`, near the bottom of the file:
- 
+
+### Settings you are likely to change
+
+Search `classic/index.html` for `const CONFIG`, near the bottom of the file:
+
 ```js
 const CONFIG = {
   notifyEmail: "4ac5529b5dc45779b253178f1421c56a",
@@ -46,74 +112,74 @@ const CONFIG = {
   ]
 };
 ```
- 
+
 - `notifyEmail`: where RSVP notifications are sent. This is FormSubmit's alias for the inbox, so the real email address isn't in the page. (Versions D and E read the same alias from `shared/invite.js`.)
 - `rsvpBy`: the reply-by date shown above the form.
 - `guests`: the invited guest list (see below).
-### Guest list
- 
+#### Guest list
+
 - One guest per line, in quotes, followed by a comma.
 - Add nicknames or alternate surnames on the same line, separated by `|`:
   `"Katherine Smith|Kate Smith|Katie Smith",`
 - Matching ignores capitals, spaces, hyphens, apostrophes and accents, so `O'Dwyer`, `ODwyer` and `o dwyer` all match.
 - If the list is empty, every name is accepted.
 Note: the list is readable by anyone who views the page source.
- 
-## How the RSVP form works
- 
+
+### How the RSVP form works
+
 Fields: first and last name plus dietary requirements for guest one, and the same again for an optional guest two.
- 
+
 When a guest sends a reply:
- 
+
 1. Guest one needs a first and last name. Guest two is optional, but needs both names if any part is filled in.
 2. Each name is checked against the guest list.
 3. If a name is not found, the guest is asked to check the spelling. Pressing the button again ("Send anyway") sends it regardless, so nobody is locked out.
 4. An email goes to `notifyEmail` with both names, both dietaries, the time received, and whether the names matched. Unmatched replies have "(name not on list)" in the subject line.
 5. The guest sees a thank-you message. If sending fails, they are told it did not send and asked to try again.
-### Email setup (one-off)
- 
+#### Email setup (one-off)
+
 Emails are sent through FormSubmit (formsubmit.co), a free form-to-email service. No account is needed.
- 
+
 1. Put the site online.
 2. Submit one test RSVP yourself.
 3. FormSubmit emails you an activation link. Click it.
 4. From then on every RSVP arrives in your inbox.
 Check the spam folder if the activation email does not appear. The site already uses FormSubmit's random alias in place of the email address, so the address stays out of the page source.
- 
+
 The form has no accept or decline option and replies are not stored anywhere other than your inbox.
- 
-## Photos
- 
+
+### Photos
+
 The three photos are Jackalope's own images, used with their permission, and load directly from jackalopehotels.com.
- 
+
 | Panel | Image |
 |---|---|
 | Welcome | `2025/01/20230309-Lisa-Nick_0154.jpg` |
 | The Day | `2023/12/Jackalope_Wedding_Jackyak.png` |
 | The Place | `2026/03/Frame-452-2-scaled.jpg` |
- 
+
 The Invitation panel has no photo on purpose: it is a dark card with a thin brass frame, so the words carry it.
 
 To swap one, search for `<img src=` and change the address. If a photo fails to load, the panel falls back to a dark brass-tinted background, so the page never looks broken.
- 
-For reliability, download the photos into an `images` folder beside `index.html` and point each `src` there (for example `src="images/hero.jpg"`). That way the site keeps working if Jackalope renames or moves its files.
- 
-## Editing the words
- 
-All wording is plain text inside `index.html`. Each panel is marked with a comment such as `<!-- 3. The day -->`. The invitation letter is the paragraph with `class="letter"`. The run sheet times are in the block starting `<dl class="sheet"`.
- 
-## Colours and fonts
- 
+
+For reliability, download the photos into an `images` folder beside `classic/index.html` and point each `src` there (for example `src="images/hero.jpg"`). That way the site keeps working if Jackalope renames or moves its files.
+
+### Editing the words
+
+All wording is plain text inside `classic/index.html`. Each panel is marked with a comment such as `<!-- 3. The day -->`. The invitation letter is the paragraph with `class="letter"`. The run sheet times are in the block starting `<dl class="sheet"`.
+
+### Colours and fonts
+
 Defined once at the top of the `<style>` block under `:root`:
- 
+
 - `--ink` and `--char`: the two blacks
 - `--ivory`: main text
 - `--mute`: secondary text
 - `--brass`: accent
 Fonts are Cormorant Garamond (headings) and Jost (body), loaded from Google Fonts.
- 
-## Before sending the link to guests
- 
+
+### Before sending the link to guests
+
 - [ ] Open the hosted link on a phone and a laptop and check all three photos
 - [ ] Send a test RSVP and click the FormSubmit activation link
 - [ ] Complete the guest list, including nicknames and married names
@@ -122,7 +188,7 @@ Fonts are Cormorant Garamond (headings) and Jost (body), loaded from Google Font
 
 ## Versions A, B and C (`a/`, `b/`, `c/`)
 
-Three alternative looks for the same site, each with identical wording, run sheet, guest list and RSVP form:
+Three alternative looks for the classic site, each with identical wording, run sheet, guest list and RSVP form:
 
 | Link | Look |
 |---|---|
@@ -130,7 +196,7 @@ Three alternative looks for the same site, each with identical wording, run shee
 | `/gws-wedding/b/` | **Cinema:** pure black and white, every panel a full-bleed photo, one clean sans (Outfit) |
 | `/gws-wedding/c/` | **Lights:** no photos, a slow field of amber bulbs (Marcellus and Mulish) |
 
-They are built from `index.html`, so **don't edit `a/`, `b/` or `c/` by hand**. Change the words in `index.html`, then run:
+They are built from `classic/index.html`, so **don't edit `a/`, `b/` or `c/` by hand**. Change the words in `classic/index.html`, then run:
 
 ```
 python3 variants/build.py
@@ -140,39 +206,18 @@ and commit the result. Each version's look lives in `variants/a.css`, `variants/
 
 ## Version D: Our story (`d/`) and Version E: The card (`e/`)
 
-Two different takes on the invitation, both in the main site's black and brass:
+Two different takes on the invitation, both in the classic site's black and brass:
 
 - **D, Our story** (`/gws-wedding/d/`): the ten years in twelve chapters with your own photos (the Dirty Swan to the proposal), ending with "And now: we're getting married", then the day, the place and the RSVP. Chapter words are in `CHAPTERS` near the bottom of `d/index.html`, and the photos are in `d/photos/`.
 - **E, The card** (`/gws-wedding/e/`): one screen, like the real thing. A black envelope with a brass seal and the guest's name opens into an ivory card. Tap "The details" to turn it over, and "Reply" for the RSVP.
 
 ### Personal links
 
-D, E and Green greet each guest by name and fill in their RSVP when opened from a personal link (`…/d/?to=…`). Make the links at **`/gws-wedding/links/`**: paste one household per line (`Mark Sampson, Cheryl Sampson`), optionally followed by `| Greeting`. It gives you a link and a ready-to-send message for each household, plus a CSV of them all.
+The main site, D and E greet each guest by name and fill in their RSVP when opened from a personal link (`…/gws-wedding/?to=…`). Make the links at **`/gws-wedding/links/`**: paste one household per line (`Mark Sampson, Cheryl Sampson`), optionally followed by `| Greeting`. It gives you a link and a ready-to-send message for each household, plus a CSV of them all.
 
-The names travel inside the link, so the site never stores a guest list. A plain link without `?to=` still works and greets "Our family & friends". Replies arrive in the same inbox as the main site's, with two extra lines: **Invitation** (who the link was for) and **Guest list check**, which flags anyone who cleared their name ("not coming") or changed it. Replies sent without a personal link are flagged too.
+The names travel inside the link, so the site never stores a guest list. A plain link without `?to=` still works and greets "Our family & friends". Replies arrive in the RSVP inbox with two extra lines: **Invitation** (who the link was for) and **Guest list check**, which flags anyone who cleared their name ("not coming") or changed it. Replies sent without a personal link are flagged too.
 
 The shared code for the links and the form is `shared/invite.js`.
-
-## Version Green (`green/`)
-
-At `/gws-wedding/green/`. Styled after Rachel's invitation sample (a monogram pressed into green felt) and the Salt Flower mood board. After the green opening screen, the panels alternate between paper white and deep forest. It has the same five panels as the main site, plus the dress code, and no photos.
-
-| Panel | Look |
-|---|---|
-| Welcome | Rachel's R & G monogram, pressed into green felt |
-| The Invitation | A cream card with a thin frame |
-| The Day | Deep forest with pear-coloured times; run sheet and dress code (semi-formal) |
-| The Place | A second cream card |
-| RSVP | Deep forest, cream button |
-
-The opening panel's background is Rachel's monogram artwork, which fills the screen: `green/img/hero-portrait.webp` on phones and other upright screens, `green/img/hero-landscape.webp` on wide ones. The text starts just below the monogram on any screen shape. To change the artwork, replace those two files with images that keep the monogram in the same position; if it moves, the `padding-top` sums beside `.hero` in the `<style>` block need adjusting. The text on this panel is the same cream as the headings on the forest panels.
-
-On the other four panels a small pressed R & G sits in the top-left corner and links back to the start. It is the same artwork recoloured: `green/img/mark-cream.webp` on the cream panels and `green/img/mark-forest.webp` on the forest panels and the menu.
-
-- **One file:** `green/index.html`. It is hand-built, not generated by `variants/build.py`, so a wording change in `index.html` needs copying across by hand. Its wording differs from the main site: the run sheet is one line per time with no subtitles, it lists the dress code, the invitation panel has no date line or reply link, and The Place says "on a terrace overlooking the vines" with no wet-weather line.
-- **Fonts:** Playfair Display (headings and monogram) and Work Sans (body) are stored in `green/fonts/`, so the page does not depend on Google Fonts. Both are under the SIL Open Font License (licence files alongside).
-- **Colours:** the five named colours at the top of the `<style>` block under `:root` (`--felt`, `--forest`, `--moss`, `--pear`, `--cream`). Pear is only used for small accents on the forest panels.
-- **RSVP and personal links:** the same as D and E. It uses `shared/invite.js`, greets guests opened from a personal link (`…/green/?to=…`) with "Dear ...", and the link maker at `/gws-wedding/links/` has a Green column. Replies are marked `Version: Green`.
 
 ## The 8-bit invitation (`quest/`)
 
