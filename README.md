@@ -55,13 +55,15 @@ GitHub Pages serves the repository's `main` branch. Any change merged into `main
 
 ## Printed invitation (`invite/`)
 
-The opening panel as a printable card, for posting. The menu and scroll cue are gone, and in their place at the bottom is "More details & RSVP" with a QR code that opens the website.
+A two-sided printed card for posting, in the same green felt as the website's opening panel.
 
+- **Front:** the R & G, names, date and venue, with "Details & RSVP overleaf" at the bottom. There is no menu or scroll cue.
+- **Back:** plain felt with "More details & RSVP" and a QR code that opens the website, plus the web address for anyone who can't scan.
 - **Size:** DL, 99 × 210 mm, which fits a standard DL envelope (110 × 220 mm) and is close to the shape of a phone screen.
-- **Files to print:** `invite/rachel-glenn-invitation-DL.pdf` (preferred) or `invite/rachel-glenn-invitation-DL.jpg` (300 dpi). Both include 3 mm bleed on every side, so the file is 105 × 216 mm and is trimmed to 99 × 210 mm.
-- **Source:** `invite/index.html`. Open it in a browser to see the card with a dashed line marking the safe area for text. To make a new PDF after changing the wording: Print, Save as PDF, margins None, background graphics on.
+- **Files to print:** `invite/rachel-glenn-invitation-DL.pdf` (preferred; page 1 front, page 2 back) or the 300 dpi JPGs `invite/rachel-glenn-invitation-DL-front.jpg` and `-back.jpg`. All include 3 mm bleed on every side, so each side is 105 × 216 mm and is trimmed to 99 × 210 mm. Print double-sided.
+- **Source:** `invite/index.html`. Open it in a browser to see both sides, with a dashed line marking the safe area for text. To make a new PDF after changing the wording: Print, Save as PDF, margins None, background graphics on.
 - **QR code:** `invite/qr.svg`, pointing at `https://gwsampso.github.io/gws-wedding/`.
-- **Background:** `invite/felt-print.jpg`, the phone artwork enlarged for print. A higher-resolution export of the artwork would give crisper lettering.
+- **Backgrounds:** `invite/felt-print.jpg` (front) and `invite/felt-back.jpg` (back) are made from the phone artwork, enlarged for print. A higher-resolution export of the artwork would give crisper lettering.
 
 ## Other versions
 
