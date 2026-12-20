@@ -259,6 +259,10 @@ h1 em{font-style:italic;padding:0 .04em}
   .rsvp-guest{grid-template-columns:1fr}
   /* Phones: a tighter RSVP panel, so the Send reply button sits on screen in Safari without scrolling. */
   .rsvp .content{justify-content:flex-start;padding-top:5.2rem;gap:.75rem}
+  /* Centre the form in any spare height (taller phones) without ever pushing Send reply off a short screen:
+     auto margins share out leftover space and shrink to nothing when there is none. */
+  .rsvp .content > .eyebrow{margin-top:auto}
+  .rsvp #rsvp-box{margin-bottom:auto}
   .rsvp h2{font-size:2rem;line-height:1.05}
   .rsvp .fine{font-size:.85rem;line-height:1.5}
   .rsvp-form{gap:1rem;margin-top:.1rem}
