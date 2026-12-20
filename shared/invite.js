@@ -85,6 +85,9 @@ window.Invite = (() => {
   // Builds the form inside `el`. Pages style the .rsvp-* classes themselves.
   function mountRSVP(el, { version, guest }) {
     const invited = guest ? guest.names : null;
+    // Accept/decline styles to compare (?rsvp=b, c or d); a is the default. Pages style .rsvp-b etc.
+    const look = new URLSearchParams(location.search).get("rsvp");
+    if (/^[bcd]$/.test(look || "")) el.classList.add("rsvp-" + look);
     const rows = invited || ["", ""];
     el.innerHTML = `
       <form class="rsvp-form" novalidate>
