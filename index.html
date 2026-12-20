@@ -229,21 +229,20 @@ h1 em{font-style:italic;padding:0 .04em}
 .rsvp-top{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.5rem 1rem}
 .rsvp-label{font:500 .68rem/1 var(--body);letter-spacing:.3em;text-transform:uppercase;color:var(--pear)}
 .rsvp-label span{letter-spacing:.06em;text-transform:none;font-weight:300;font-size:.82rem;margin-left:.4rem;opacity:.8}
-/* Accept or decline: small round boxes with the quiet small capitals, like a printed reply card.
+/* Accept or decline: quiet small capitals with a tick and a cross, the chosen one underlined in pear.
    Everyone starts on "accepts" (set in shared/invite.js). */
 .rsvp-going{display:flex;gap:1.3rem}
 .rsvp-going label{position:relative;cursor:pointer}
 .rsvp-going input{position:absolute;opacity:0;width:1px;height:1px}
-.rsvp-going label > span{display:flex;align-items:center;gap:.55rem;padding:.4rem 0;opacity:.6;
-  font:500 .62rem/1 var(--body);letter-spacing:.18em;text-transform:uppercase;white-space:nowrap;transition:opacity .25s,color .25s}
-.rsvp-going label > span::before{content:"";flex:none;box-sizing:border-box;width:.8rem;height:.8rem;border:1px solid currentColor;border-radius:50%}
+.rsvp-going label > span{display:block;padding:.35rem 0;border-bottom:1px solid transparent;opacity:.7;
+  font:500 .62rem/1 var(--body);letter-spacing:.18em;text-transform:uppercase;white-space:nowrap;transition:opacity .25s,color .25s,border-color .25s}
+.rsvp-going label:first-child > span::before{content:"\2713\00a0\00a0"}
+.rsvp-going label:last-child > span::before{content:"\2715\00a0\00a0"}
 @media (max-width:520px){.rsvp-long{display:none}}
-.rsvp-going label:hover > span{opacity:.9}
+.rsvp-going label:hover > span{opacity:1}
 .rsvp-going input:focus-visible + span{outline:2px solid var(--pear);outline-offset:3px}
-.rsvp-going input:checked + span{opacity:1;color:var(--pear)}
-.rsvp-going input:checked + span::before{background:radial-gradient(circle,currentColor 0 34%,transparent 40%)}
-.rsvp-going[aria-invalid="true"] label > span{opacity:1}
-.rsvp-going[aria-invalid="true"] label > span::before{border-color:var(--error)}
+.rsvp-going input:checked + span{opacity:1;color:var(--pear);border-bottom-color:var(--pear)}
+.rsvp-going[aria-invalid="true"] label > span{opacity:1;border-bottom-color:var(--error)}
 .rsvp-guest.declined .rsvp-diet{opacity:.35}
 .rsvp-hp{position:absolute;left:-9999px;width:1px;height:1px;opacity:0}
 .rsvp-actions{display:flex;flex-wrap:wrap;align-items:center;gap:1rem 1.5rem}
