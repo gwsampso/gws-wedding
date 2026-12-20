@@ -92,7 +92,7 @@ There are three versions to choose from:
 
 ## Personalised version (`for/`)
 
-At `/gws-wedding/for/?to=...`. The main site, opened from a personal link, with the RSVP names filled in. Only two things differ: the invitation panel's small label reads "Our news" (the first panel already invites them), and the first panel greets the guests ("Dear Gemma & Dale", in the small capitals a size up from the rest), the R & G sits a little higher, the invitation line and date are a touch smaller, and there's a clear gap between the location line and Scroll. (It used to open on an envelope, then tried other layouts; they're in the history if ever wanted again.)
+At `/gws-wedding/for/?to=...`. The main site, opened from a personal link, with the RSVP names filled in. Only the first panel differs: it greets the guests ("Dear Gemma & Dale", in the small capitals a size up from the rest), the R & G sits a little higher, the invitation line and date are a touch smaller, and there's a clear gap between the location line and Scroll. (It used to open on an envelope, then tried other layouts; they're in the history if ever wanted again.)
 
 - **One file:** `for/index.html`, a copy of the main page. Copy any wording changes across from `index.html` by hand.
 - **Links:** the personal link maker has a Personalised column. The ready-made links for all 27 households are kept privately in the Wedding project (`claude/personal-links.md`), not in this repository, because each link carries the guests' names.
