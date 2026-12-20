@@ -188,12 +188,21 @@ h1 em{font-style:italic;padding:0 .04em}
 /* Small phones (iPhone SE): the longer invitation letter and day wording, tightened to fit one screen */
 @media (max-width:520px) and (max-height:620px){
   .card .letter{font-size:.96rem;line-height:1.65}
-  .day .content > .head > .eyebrow{display:none}
   .day h2{font-size:1.75rem}
   .sheet dt,.sheet dd{padding:.36rem 0}
   .sheet dd{font-size:1.06rem}
   .day .content{padding-top:4.6rem;padding-bottom:1.6rem}
   .dress{font-size:1.12rem;padding-top:.6rem}
+}
+
+/* The day heading on exactly two lines ("First, a ceremony," / "then, a celebration to remember"):
+   the italic line never breaks, and the heading's size follows the width it has (13.6 is that
+   line's width in font sizes, with a little to spare). Browsers without container units keep the
+   sizes above and let the line wrap. */
+@supports (width:1cqi){
+  .day .head{container-type:inline-size}
+  .day .head h2{font-size:min(2.6rem,calc(100cqi / 13.6))}
+  .day .head h2 em{white-space:nowrap}
 }
 
 /* ---------- 4. The place: a second cream card ---------- */
@@ -260,7 +269,7 @@ h1 em{font-style:italic;padding:0 .04em}
 @media (min-width:900px){
   .dots{display:flex}
   .day h2{font-size:clamp(2.2rem,4vw,3.1rem)}
-  .day .content{max-width:64rem;display:grid;grid-template-columns:1fr 1fr;align-content:center;align-items:end;gap:2.2rem clamp(3rem,7vw,6rem)}
+  .day .content{max-width:74rem;display:grid;grid-template-columns:1fr 1fr;align-content:center;align-items:end;gap:2.2rem clamp(3rem,7vw,6rem)}
   .day .head{display:grid;gap:1.4rem}
   .day .sheet{grid-column:2;grid-row:1 / span 2;align-self:center}
   .day .dress{grid-column:1;align-self:start;max-width:16rem}
