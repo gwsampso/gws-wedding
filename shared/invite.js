@@ -85,9 +85,6 @@ window.Invite = (() => {
   // Builds the form inside `el`. Pages style the .rsvp-* classes themselves.
   function mountRSVP(el, { version, guest }) {
     const invited = guest ? guest.names : null;
-    // Accept/decline styles to compare (?rsvp=b, c or d); a is the default. Pages style .rsvp-b etc.
-    const look = new URLSearchParams(location.search).get("rsvp");
-    if (/^[bcd]$/.test(look || "")) el.classList.add("rsvp-" + look);
     const rows = invited || ["", ""];
     el.innerHTML = `
       <form class="rsvp-form" novalidate>
@@ -97,7 +94,7 @@ window.Invite = (() => {
             <div class="rsvp-top">
               <span class="rsvp-label" aria-hidden="true">${invited ? "Guest" : i === 0 ? "Guest one" : "Guest two <span>if replying for two</span>"}</span>
               <div class="rsvp-going" role="radiogroup" aria-label="Attending">
-                <label><input type="radio" name="rs-g${i}" value="yes"><span><span class="rsvp-long">Joyfully </span>accepts</span></label>
+                <label><input type="radio" name="rs-g${i}" value="yes" checked><span><span class="rsvp-long">Joyfully </span>accepts</span></label>
                 <label><input type="radio" name="rs-g${i}" value="no"><span><span class="rsvp-long">Regretfully </span>declines</span></label>
               </div>
             </div>

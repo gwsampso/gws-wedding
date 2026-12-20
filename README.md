@@ -50,7 +50,7 @@ The form is built by `shared/invite.js`. Make a personal link for each household
 Every reply is checked against the guest list:
 
 - **Name rules:** each guest needs a first name and a surname of at least two letters ("Tim" or "Tim M" gets a friendly prompt to add a surname). Dietary requirements are optional.
-- **Coming or not:** each guest picks "Joyfully accepts" or "Regretfully declines" ("Accepts" / "Declines" on phones), and must pick one before sending. Dietary requirements are greyed out for anyone declining. The reply email has each guest's answer, and the subject line ends "(can't come)" or "(some can't come)" when anyone declines. The thank-you message changes to match.
+- **Coming or not:** each guest has "Joyfully accepts" or "Regretfully declines" ("Accepts" / "Declines" on phones) as small round boxes, starting on accepts, so someone who can't come just taps declines. Dietary requirements are greyed out for anyone declining. The reply email has each guest's answer, and the subject line ends "(can't come)" or "(some can't come)" when anyone declines. The thank-you message changes to match.
 - **On the list?** If a name isn't on the guest list, the guest is asked to check the spelling and can then tap **Send anyway**. Matching ignores capitals, accents, spaces and punctuation, accepts either first name and either surname from the list, and skips middle names, so "rachel o’dwyer", "Rachel Anne O'Dwyer" and "Melissa van der ploeg" all match.
 - **What the email says:** **Guest list check** ("All on the guest list", or "CHECK: not on the guest list: ..."), and **Invitation check** ("Replied as invited", what changed from the personal link, or "Replied without a personal link").
 
