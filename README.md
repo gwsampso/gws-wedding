@@ -255,16 +255,24 @@ The shared code for the links and the form is `shared/invite.js`.
 
 ## The 8-bit invitation (`quest/`)
 
-Live at `https://gwsampso.github.io/gws-wedding/quest/`. It's Glenn's take on the invitation: a bonus level for *The 10 Year Path* ([Part I](https://gwsampso.github.io/rachel_quest/)), with the same CRT screen, fonts, beeps and avatars. It's one self-contained file, `quest/index.html`, with no build step.
+Live at `https://gwsampso.github.io/gws-wedding/quest/`. It's Glenn's take on the invitation: a bonus level for *The 10 Year Path* ([Part I](https://gwsampso.github.io/rachel_quest/)), with the same CRT screen, fonts, beeps and avatars. It's one page, `quest/index.html`, with no build step.
+
+**Sending it:** it takes the same personal links as the main site, so `quest/?to=...` (the link maker has an "8-bit quest" column) knows who's playing: the title screen reads "A quest for Tim & Chris", their names are filled in, a couple joins as players 5 and 6, and Send your RSVP opens their own pre-filled form. A plain `quest/` link still works and asks for a name.
+
+**Link preview:** in iMessage, WhatsApp and Google Messages the link shows an 8-bit card, "A wild INVITATION appeared!" (`quest/share.jpg`), with a pixel heart icon (`quest/apple-touch-icon.png`, `quest/favicon-32.png`).
 
 How it plays:
 
 1. Boot screen, then a title screen: *The 10 Year Path, Part II: The Wedding*.
 2. "Previously on…": the ten years from the Dirty Swan to "she said yes", plus a pixelated proposal photo taken from Part I.
 3. The Final Level: A) join the party or B) get a puppy (game over).
-4. The player types their name and gets their own pixel avatar. The name stays in their browser; only a hash of it is sent to the avatar service.
+4. The player types their name (or it's already there from their link) and gets their own pixel avatar. The pixel people are DiceBear's pixel-art avatars (code MIT, art CC0), drawn in the browser by `quest/avatars.js`, so they always load and the name never leaves the device.
 5. Boss transition: "A wild INVITATION appeared!" with ACCEPT or RUN (you can't run).
 6. Level up: the player joins the party and gets a Golden Ticket.
-7. Quest log: date, place and the day as objectives, with buttons to RSVP (goes to the main site's form), save the date (`.ics` calendar file) and open Maps.
+7. Quest log: date, place and the day as objectives, with buttons to RSVP, save the date (`quest/wedding.ics`, with a reminder the day before) and open Maps.
+
+Extras: achievements pop up along the way (choosing the puppy, trying to run three times, saving the date, finishing), and there's a cheat code: ↑↑↓↓←→←→BA on a keyboard, or tap the heart in the top bar five times.
+
+The fonts (Press Start 2P and VT323, SIL Open Font License) are kept in `quest/fonts/`, so nothing loads from Google.
 
 Wording, times and links are in the `WEDDING` and `RECAP` blocks at the top of the `<script>`. The page has no fast strobing (Part I's boss flash is replaced with a checkerboard wipe), and it turns off animation for anyone whose device asks for reduced motion.

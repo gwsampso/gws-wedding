@@ -7,10 +7,26 @@
 <meta name="theme-color" content="#050505">
 <title>The 10 Year Path: Bonus Level</title>
 <meta name="description" content="A wild invitation appeared. Rachel and Glenn's wedding, as an 8-bit quest.">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap" rel="stylesheet">
+<!-- Link preview (iMessage, WhatsApp, Google Messages): the 8-bit card in share.jpg -->
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://gwsampso.github.io/gws-wedding/quest/">
+<meta property="og:site_name" content="The 10 Year Path">
+<meta property="og:title" content="A wild INVITATION appeared!">
+<meta property="og:description" content="The 10 Year Path, Part II: Rachel &amp; Glenn's wedding. Press start.">
+<meta property="og:image" content="https://gwsampso.github.io/gws-wedding/quest/share.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="8-bit screen: A wild invitation appeared! Lv.99, press start">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="favicon-32.png" type="image/png" sizes="32x32">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-title" content="10 Year Path">
+<link rel="preload" href="fonts/press-start-2p-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/vt323-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <style>
+/* Fonts are kept here (SIL Open Font License, see fonts/), so nothing loads from Google. */
+@font-face{font-family:"Press Start 2P";src:url(fonts/press-start-2p-latin-400-normal.woff2) format("woff2");font-display:swap}
+@font-face{font-family:"VT323";src:url(fonts/vt323-latin-400-normal.woff2) format("woff2");font-display:swap}
 /* Part II of "The 10 Year Path" (gwsampso.github.io/rachel_quest): same CRT, same fonts,
    same beeps, same pink/yellow/green palette. Plain HTML, CSS and JS, no build step. */
 :root{
@@ -230,9 +246,21 @@ h2{font-size:14px;line-height:1.6;margin:0 0 14px;text-transform:uppercase}
 .hearts span{position:absolute;color:var(--pink);animation:float 2.4s steps(8) forwards}
 @keyframes float{from{opacity:1;transform:translateY(0)}to{opacity:0;transform:translateY(-120px)}}
 
+/* ---------- Achievements ---------- */
+.ach{position:fixed;left:50%;top:14px;z-index:70;transform:translate(-50%,-140%);display:flex;gap:12px;align-items:center;
+  width:max-content;max-width:calc(100vw - 24px);background:#000;border:3px solid var(--yellow-hi);box-shadow:0 0 16px rgba(250,204,21,.4);
+  padding:10px 14px;visibility:hidden;transition:transform .35s steps(5),visibility 0s .35s}
+.ach.on{transform:translate(-50%,0);visibility:visible;transition:transform .35s steps(5)}
+.ach .ic{font-size:20px;line-height:1}
+.ach p{margin:0;font-size:7px;color:var(--yellow-hi);letter-spacing:.12em;text-transform:uppercase}
+.ach b{display:block;font-family:var(--term);font-weight:400;font-size:20px;line-height:1.1;color:#fff;text-transform:none;letter-spacing:0;margin-top:4px}
+.meter .heart{cursor:pointer;background:none;border:0;padding:0 4px}
+
 /* ---------- Sound toggle ---------- */
 .sound{position:fixed;right:12px;bottom:12px;z-index:60;background:#000;border:2px solid var(--rim);padding:8px 10px;font-size:8px;color:var(--dim)}
 .sound[aria-pressed="true"]{color:var(--green);border-color:var(--green-lo)}
+/* Phones: up in the top corner, so it never sits on top of the Accept / Run buttons or the quest log */
+@media (max-width:639px){.sound{top:6px;right:6px;bottom:auto;padding:4px 6px;font-size:6px}}
 
 @media (prefers-reduced-motion:reduce){
   *,*::before,*::after{animation:none!important;transition-duration:.01ms!important}
@@ -244,6 +272,11 @@ h2{font-size:14px;line-height:1.6;margin:0 0 14px;text-transform:uppercase}
 <div id="app"></div>
 <div class="hearts" id="hearts" aria-hidden="true"></div>
 <button class="sound" id="sound" type="button" aria-pressed="true">SOUND: ON</button>
+<div class="ach" id="ach" role="status" aria-live="polite"></div>
+<script src="../shared/invite.js"></script>
+<!-- The pixel people: DiceBear's pixel-art avatars (code MIT, art CC0), made right here in the browser,
+     so they always appear and nobody's name is sent anywhere. Same seeds, same faces as Part I. -->
+<script src="avatars.js"></script>
 
 <script>
 /* =====================================================================
@@ -257,15 +290,15 @@ const WEDDING = {
   area: "MERRICKS NORTH",
   address: "166 Balnarring Road, Merricks North VIC 3926",
   maps: "https://www.google.com/maps/search/?api=1&query=Jackalope+Hotel+166+Balnarring+Road+Merricks+North+VIC",
-  rsvp: "../#rsvp",
+  rsvp: "../#rsvp",        // a personal link (?to=...) sends them to their own pre-filled form instead
   partOne: "https://gwsampso.github.io/rachel_quest/",
   memory: "https://gwsampso.github.io/rachel_quest/assets/proposal.jpg",
   schedule: [
-    ["4:15 PM", "Spawn point", "Guest Terrace, overlooking the vines"],
-    ["4:30 PM", "Main quest: the vows", "Ceremony", true],
-    ["5:00 PM", "Side quest: drinks on the terrace", ""],
-    ["6:00 PM", "Party level", "Reception in Jackyak"],
-    ["11:00 PM", "Game over (in a good way)", "Goodnight"]
+    ["4:15 PM", "Spawn point", "Gather & take your seats on the Guest Terrace"],
+    ["4:30 PM", "Main quest: the vows", "We exchange our vows", true],
+    ["5:00 PM", "Side quest: drinks", "Celebratory drinks on the terrace"],
+    ["6:00 PM", "Party level", "Dinner & festivities in Jackyak"],
+    ["11:00 PM", "Game over (in a good way)", "We say goodnight"]
   ]
 };
 
@@ -274,7 +307,7 @@ const RECAP = [
   ["", "First date at The Terminus"],
   ["", "Bali belly. True love."],
   ["", "Moved in. Just the two of us."],
-  ["", "4 Rotherwood Drive (good bones)"],
+  ["", "Rotherwood Drive (good bones)"],
   ["", "Player 3 joined: Lachlan"],
   ["", "Player 4 joined: Finley"],
   ["", "The reno. Survived it."],
@@ -328,7 +361,7 @@ paintSound();
 /* ---------- avatars ---------- */
 // The same DiceBear seeds Part I uses, so the family looks exactly like it did in the game.
 const SEEDS = { Rachel: "Rachel_LongHair", Glenn: "Glenn_ShortHair", Lachlan: "Boy_Blonde_V2", Finley: "Boy_Brown_V3" };
-function hashSeed(name) { // the player's name never leaves the browser; only a hash is used as the seed
+function hashSeed(name) { // the player's name is turned into a seed; the avatar is drawn on their device
   let h = 2166136261;
   for (const ch of name.toLowerCase()) { h ^= ch.charCodeAt(0); h = Math.imul(h, 16777619); }
   return "Guest_" + (h >>> 0).toString(36);
@@ -338,24 +371,67 @@ function avatar(name, size, opts = {}) {
   const cls = ["av", SEEDS[name] && /Lachlan|Finley/.test(name) ? "kid" : "", opts.you ? "you" : "", opts.joined ? "joined" : ""].join(" ");
   return `<span class="${cls}" style="width:${size}px;height:${size}px" title="${esc(name)}">
     <span class="ini" aria-hidden="true">${esc(name.charAt(0))}</span>
-    <img src="https://api.dicebear.com/9.x/pixel-art/svg?seed=${encodeURIComponent(seed)}&scale=120" alt="${esc(name)}"
+    <img src="${window.pixelAvatar ? pixelAvatar(seed) : "https://api.dicebear.com/9.x/pixel-art/svg?seed=" + encodeURIComponent(seed) + "&scale=120"}" alt="${esc(name)}"
       onerror="this.remove()" style="position:relative"></span>`;
 }
 
+/* ---------- personal link ----------
+   The same ?to=... links as the main site (shared/invite.js). With one, the game knows who's playing
+   ("Tim & Chris"), and Send your RSVP opens their own pre-filled form. */
+const guest = window.Invite ? Invite.readGuest() : null;
+const token = new URLSearchParams(location.search).get("to");
+if (guest && token) WEDDING.rsvp = "../for/?to=" + encodeURIComponent(token) + "#rsvp";
+const firstNames = s => s.split(/\s*(?:&|,)\s*/).map(n => n.trim()).filter(Boolean);
+
 /* ---------- game state ---------- */
-const state = { love: 0, player: "", joined: false, items: ["The Ring", "New Car", "Yummy Toast"], level: "BONUS LEVEL: The Wedding" };
+const state = { love: 0, player: guest ? guest.greeting : "", joined: false, items: ["The Ring", "New Car", "Yummy Toast"], level: "BONUS LEVEL: The Wedding" };
+const players = () => firstNames(state.player);   // "Tim & Chris" -> two new players
+
+/* ---------- achievements ---------- */
+const unlocked = new Set();
+let achQueue = Promise.resolve();
+function achieve(icon, name) {
+  if (unlocked.has(name)) return;
+  unlocked.add(name);
+  achQueue = achQueue.then(async () => {
+    const el = $("#ach");
+    el.innerHTML = `<span class="ic" aria-hidden="true">${icon}</span><p>Achievement unlocked<b>${esc(name)}</b></p>`;
+    el.classList.add("on"); seq([660, 880, 1320], 90, "square", 0.12, 0.05);
+    await new Promise(r => setTimeout(r, 2600));
+    el.classList.remove("on");
+    await new Promise(r => setTimeout(r, 450));
+  });
+}
+
+/* Cheat code: the classic ↑↑↓↓←→←→BA on a keyboard, or tap the heart 5 times on a phone. */
+const KONAMI = ["ArrowUp","ArrowUp","ArrowDown","ArrowDown","ArrowLeft","ArrowRight","ArrowLeft","ArrowRight","b","a"];
+let konami = 0, taps = 0, tapTimer;
+function cheat() {
+  sfx.levelUp(); hearts(30);
+  achieve("🕺", "Cheat code: unlimited Dirty Swan dance moves");
+}
+addEventListener("keydown", e => {
+  konami = e.key.toLowerCase() === KONAMI[konami].toLowerCase() ? konami + 1 : (e.key === "ArrowUp" ? 1 : 0);
+  if (konami === KONAMI.length) { konami = 0; cheat(); }
+});
+document.addEventListener("click", e => {
+  if (!e.target.closest(".meter .heart")) return;
+  sfx.tick(); hearts(1);
+  clearTimeout(tapTimer); tapTimer = setTimeout(() => { taps = 0; }, 1500);
+  if (++taps >= 5) { taps = 0; cheat(); }
+});
 const ICONS = { "The Ring": "💍", "New Car": "🚗", "Yummy Toast": "🥪", "Golden Ticket": "🎟️" };
 
 function hud(flash) {
   const size = innerWidth < 640 ? 24 : 32;
   const party = ["Rachel", "Glenn", "Lachlan", "Finley"].map(n => avatar(n, size)).join("") +
-    (state.joined ? avatar(state.player, size, { you: true, joined: flash === "join" })
+    (state.joined ? players().map(n => avatar(n, size, { you: true, joined: flash === "join" })).join("")
                   : `<span class="av empty ${flash === "slot" ? "pulse" : ""}" style="width:${size}px;height:${size}px" title="Empty slot">?</span>`);
   const items = state.items.slice(-3).map((it, i, a) =>
     `<span class="item ${flash === "item" && i === a.length - 1 ? "new" : ""}" title="${esc(it)}" role="img" aria-label="${esc(it)}">${ICONS[it] || "📦"}</span>`).join("");
   return `<header class="hud"><div class="hud-in">
     <div class="lvl">${esc(state.level)}</div>
-    <div class="meter"><span class="heart" aria-hidden="true">♥</span>
+    <div class="meter"><button class="heart" type="button" aria-label="Heart">♥</button>
       <span class="bar" role="meter" aria-label="Love meter" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${state.love}"><i style="width:${state.love}%"></i></span></div>
     <div class="hud-grid">
       <div><div class="k">Party</div><div class="row party">${party}</div></div>
@@ -422,7 +498,8 @@ function title() {
     ${card("pink", "", `
       <h1 class="title">The<br>10<br>Year<br>Path</h1>
       <p class="sub" style="margin-bottom:6px">PART II</p>
-      <p class="sub blink" style="color:var(--pink-hi);margin-bottom:28px">THE WEDDING</p>
+      <p class="sub blink" style="color:var(--pink-hi);margin-bottom:${guest ? 14 : 28}px">THE WEDDING</p>
+      ${guest ? `<p class="small" style="color:var(--yellow);margin:0 0 26px;font-size:9px;line-height:2">A quest for<br>${esc(guest.greeting.toUpperCase())}</p>` : ""}
       <button class="btn" id="go" type="button" autofocus>Press start</button>
       <p class="small" style="margin:22px 0 0">© 2016–2027 Rachel &amp; Glenn</p>`)}
   </main>`);
@@ -486,7 +563,7 @@ async function newQuest() {
   opts.hidden = false; opts.classList.add("reveal");
   $("#a").focus();
   $("#a").addEventListener("click", () => { sfx.coin(); enterName(); });
-  $("#b").addEventListener("click", () => { sfx.over(); wasted("You get a puppy. It's cute, but you miss the best night of 2027. Also, there were already enough puppies in Part I."); });
+  $("#b").addEventListener("click", () => { sfx.over(); achieve("🐶", "Puppy person"); wasted("You get a puppy. It's cute, but you miss the best night of 2027. Also, there were already enough puppies in Part I."); });
 }
 
 function wasted(reason) {
@@ -503,10 +580,10 @@ function wasted(reason) {
 function enterName() {
   show(`${hud("slot")}<main class="stage screen-in center">
     ${card("green", "New player", `
-      <h2 style="color:var(--green)">Player 5, enter your name</h2>
+      <h2 style="color:var(--green)">${players().length > 1 ? "Players 5 &amp; 6, enter your names" : "Player 5, enter your name"}</h2>
       <form id="f" autocomplete="off">
         <label class="small" for="nm" style="display:block;margin-bottom:10px">Name (it stays on your device)</label>
-        <input class="name-in" id="nm" maxlength="14" placeholder="YOUR NAME" autocapitalize="words" spellcheck="false" autofocus
+        <input class="name-in" id="nm" maxlength="24" placeholder="YOUR NAME" autocapitalize="words" spellcheck="false" autofocus
           value="${esc(state.player || store.get("rq2-name") || "")}">
         <div class="preview" id="pv" aria-live="polite"></div>
         <button class="btn green" type="submit">Join party ▶</button>
@@ -516,7 +593,7 @@ function enterName() {
   let t;
   const paint = () => {
     const n = input.value.trim();
-    pv.innerHTML = n ? avatar(n, 64, { you: true }) + `<span style="color:var(--yellow);font-size:11px">${esc(n.toUpperCase())}</span>`
+    pv.innerHTML = n ? firstNames(n).map(x => avatar(x, 64, { you: true })).join("") + `<span style="color:var(--yellow);font-size:11px">${esc(n.toUpperCase())}</span>`
                      : `<span class="av empty pulse" style="width:64px;height:64px">?</span>`;
   };
   input.addEventListener("input", () => { clearTimeout(t); t = setTimeout(paint, 250); if (input.value.length % 2) sfx.tick(); });
@@ -594,10 +671,12 @@ async function battle() {
   await wait(500);
   if (me !== run) return;
   $("#cmd").hidden = false;
-  $("#acc").focus();
+  $("#cmd").scrollIntoView({ block: "end", behavior: calm ? "auto" : "smooth" });   // on phones it starts below the fold
+  $("#acc").focus({ preventScroll: true });
   $("#run").addEventListener("click", async () => {
     sfx.nope();
     const say = $("#say");
+    if (runs === 2) achieve("🏃", "Commitment issues: tried to run 3 times");
     await type(say, RUN_LINES[Math.min(runs++, RUN_LINES.length - 1)], 22);
   });
   $("#acc").addEventListener("click", async () => {
@@ -605,7 +684,7 @@ async function battle() {
     $("#foe").classList.add("hit");
     $("#hp").style.width = "0%";
     sfx.coin();
-    await type($("#say"), state.player.toUpperCase() + " used ACCEPT! It's super effective! The invitation is yours.", 24);
+    await type($("#say"), state.player.toUpperCase() + " used ACCEPT! It's super effective! The invitation is " + (players().length > 1 ? "yours (both of you)." : "yours."), 24);
     await wait(700);
     if (me !== run) return;
     levelUp();
@@ -623,12 +702,12 @@ function levelUp() {
       ${card("green", "", `<div class="center">
         <div style="margin-bottom:18px"><span class="levelup" id="lu" tabindex="-1">Level up!</span>
           <p class="small" style="color:var(--green);margin:10px 0 0">Party complete</p></div>
-        <div style="display:flex;justify-content:center;margin-bottom:8px">${avatar(state.player, 72, { you: true, joined: true })}</div>
+        <div style="display:flex;justify-content:center;gap:10px;margin-bottom:8px">${players().map(n => avatar(n, 72, { you: true, joined: true })).join("")}</div>
         <h2 style="color:var(--green);margin:12px 0 4px">${esc(state.player)} joined the party</h2>
         <div class="gains">
           <div><span class="l1">♥ Love gained</span><b>+9999</b></div>
           <div><span class="l2">🎁 New item</span><b class="gold">🎟️ GOLDEN TICKET</b></div>
-          <div><span class="l3">👤 Party size</span><b>5</b></div>
+          <div><span class="l3">👤 Party size</span><b>${4 + players().length}</b></div>
         </div>
         <button class="btn green" id="cont" type="button">Open quest log ▶</button></div>`)}
     </div>`);
@@ -656,12 +735,12 @@ function questLog() {
         </ol>`)}
       <div class="acts">
         <a class="btn span" href="${WEDDING.rsvp}">Send your RSVP ▶</a>
-        <button class="btn gold" id="ics" type="button">💾 Save the date</button>
+        <a class="btn gold" id="ics" href="wedding.ics">💾 Save the date</a>
         <a class="btn green" href="${WEDDING.maps}" target="_blank" rel="noopener">🗺 Open map</a>
       </div>
       <p class="toast" id="toast" role="status"></p>
       <div class="end">
-        <p class="big">See you at the final level, ${esc(state.player.split(" ")[0])}</p>
+        <p class="big">See you at the final level, ${esc(guest ? state.player : state.player.split(" ")[0])}</p>
         <p class="small">Thanks for playing</p>
         <div style="display:flex;gap:14px;flex-wrap:wrap;justify-content:center">
           <a class="link-btn" href="${WEDDING.partOne}">Play Part I: The 10 Year Path</a>
@@ -670,34 +749,16 @@ function questLog() {
       </div>
     </div>
   </main>`);
-  $("#ics").addEventListener("click", saveTheDate);
+  $("#ics").addEventListener("click", () => {
+    sfx.coin(); achieve("💾", "Game saved: it's in the calendar");
+    $("#toast").textContent = "GAME SAVED. Add it to your calendar when it opens.";
+  });
+  achieve("🏆", "Quest accepted: 10 years in the making");
   $("#again").addEventListener("click", () => {
     Object.assign(state, { love: 0, joined: false, level: "BONUS LEVEL: The Wedding" });
     state.items = state.items.filter(i => i !== "Golden Ticket");
     sfx.start(); title();
   });
-}
-
-function saveTheDate() {
-  // 4.15pm to 11pm AEDT (UTC+11) on 20 Feb 2027.
-  const rsvp = new URL(WEDDING.rsvp, location.href).href;
-  const ics = [
-    "BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Rachel and Glenn//The 10 Year Path//EN", "CALSCALE:GREGORIAN",
-    "BEGIN:VEVENT",
-    "UID:rachel-glenn-wedding-20270220@gwsampso.github.io",
-    "DTSTAMP:" + new Date().toISOString().replace(/[-:]/g, "").replace(/\.\d+/, ""),
-    "DTSTART:20270220T051500Z", "DTEND:20270220T120000Z",
-    "SUMMARY:Rachel & Glenn's wedding",
-    "LOCATION:Jackalope\\, 166 Balnarring Road\\, Merricks North VIC 3926",
-    "DESCRIPTION:Arrive 4.15pm on the Guest Terrace. Ceremony 4.30pm. RSVP: " + rsvp,
-    "END:VEVENT", "END:VCALENDAR"
-  ].join("\r\n");
-  const url = URL.createObjectURL(new Blob([ics], { type: "text/calendar" }));
-  const a = Object.assign(document.createElement("a"), { href: url, download: "rachel-and-glenn-wedding.ics" });
-  document.body.appendChild(a); a.click(); a.remove();
-  setTimeout(() => URL.revokeObjectURL(url), 1000);
-  sfx.coin();
-  $("#toast").textContent = "GAME SAVED. Open the file to add it to your calendar.";
 }
 
 boot();
