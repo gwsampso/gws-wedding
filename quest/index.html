@@ -274,6 +274,9 @@ h2{font-size:14px;line-height:1.6;margin:0 0 14px;text-transform:uppercase}
 <button class="sound" id="sound" type="button" aria-pressed="true">SOUND: ON</button>
 <div class="ach" id="ach" role="status" aria-live="polite"></div>
 <script src="../shared/invite.js"></script>
+<!-- The pixel people: DiceBear's pixel-art avatars (code MIT, art CC0), made right here in the browser,
+     so they always appear and nobody's name is sent anywhere. Same seeds, same faces as Part I. -->
+<script src="avatars.js"></script>
 
 <script>
 /* =====================================================================
@@ -358,7 +361,7 @@ paintSound();
 /* ---------- avatars ---------- */
 // The same DiceBear seeds Part I uses, so the family looks exactly like it did in the game.
 const SEEDS = { Rachel: "Rachel_LongHair", Glenn: "Glenn_ShortHair", Lachlan: "Boy_Blonde_V2", Finley: "Boy_Brown_V3" };
-function hashSeed(name) { // the player's name never leaves the browser; only a hash is used as the seed
+function hashSeed(name) { // the player's name is turned into a seed; the avatar is drawn on their device
   let h = 2166136261;
   for (const ch of name.toLowerCase()) { h ^= ch.charCodeAt(0); h = Math.imul(h, 16777619); }
   return "Guest_" + (h >>> 0).toString(36);
@@ -368,7 +371,7 @@ function avatar(name, size, opts = {}) {
   const cls = ["av", SEEDS[name] && /Lachlan|Finley/.test(name) ? "kid" : "", opts.you ? "you" : "", opts.joined ? "joined" : ""].join(" ");
   return `<span class="${cls}" style="width:${size}px;height:${size}px" title="${esc(name)}">
     <span class="ini" aria-hidden="true">${esc(name.charAt(0))}</span>
-    <img src="https://api.dicebear.com/9.x/pixel-art/svg?seed=${encodeURIComponent(seed)}&scale=120" alt="${esc(name)}"
+    <img src="${window.pixelAvatar ? pixelAvatar(seed) : "https://api.dicebear.com/9.x/pixel-art/svg?seed=" + encodeURIComponent(seed) + "&scale=120"}" alt="${esc(name)}"
       onerror="this.remove()" style="position:relative"></span>`;
 }
 

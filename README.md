@@ -266,7 +266,7 @@ How it plays:
 1. Boot screen, then a title screen: *The 10 Year Path, Part II: The Wedding*.
 2. "Previously on…": the ten years from the Dirty Swan to "she said yes", plus a pixelated proposal photo taken from Part I.
 3. The Final Level: A) join the party or B) get a puppy (game over).
-4. The player types their name (or it's already there from their link) and gets their own pixel avatar. The name stays in their browser; only a hash of it is sent to the avatar service.
+4. The player types their name (or it's already there from their link) and gets their own pixel avatar. The pixel people are DiceBear's pixel-art avatars (code MIT, art CC0), drawn in the browser by `quest/avatars.js`, so they always load and the name never leaves the device.
 5. Boss transition: "A wild INVITATION appeared!" with ACCEPT or RUN (you can't run).
 6. Level up: the player joins the party and gets a Golden Ticket.
 7. Quest log: date, place and the day as objectives, with buttons to RSVP, save the date (`quest/wedding.ics`, with a reminder the day before) and open Maps.
