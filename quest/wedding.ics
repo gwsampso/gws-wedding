@@ -1,0 +1,23 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Rachel and Glenn//The 10 Year Path//EN
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+BEGIN:VEVENT
+UID:rachel-glenn-wedding-20270220@gwsampso.github.io
+DTSTAMP:20261221T000000Z
+DTSTART:20270220T051500Z
+DTEND:20270220T120000Z
+SUMMARY:Rachel & Glenn's wedding
+LOCATION:Jackalope\, 166 Balnarring Road\, Merricks North VIC 3926
+DESCRIPTION:Gather on the Guest Terrace at 4.15pm. Vows at 4.30pm. Drinks
+  on the terrace at 5pm\, dinner in Jackyak at 6pm\, goodnight at 11pm.
+ \nhttps://gwsampso.github.io/gws-wedding/
+URL:https://gwsampso.github.io/gws-wedding/
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Rachel & Glenn's wedding is tomorrow
+TRIGGER:-P1D
+END:VALARM
+END:VEVENT
+END:VCALENDAR
