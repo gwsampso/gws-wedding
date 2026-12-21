@@ -90,13 +90,19 @@ window.Invite = (() => {
       <form class="rsvp-form" novalidate>
         ${rows.map((name, i) => `
           <fieldset class="rsvp-guest">
-            <legend>${invited ? "Guest" : i === 0 ? "Guest one" : "Guest two <span>if replying for two</span>"}</legend>
+            <legend>${invited ? "Guest" : i === 0 ? "Guest one" : "Guest two (if replying for two)"}</legend>
+            <div class="rsvp-top">
+              <span class="rsvp-label" aria-hidden="true">${invited ? "Guest" : i === 0 ? "Guest one" : "Guest two <span>if replying for two</span>"}</span>
+              <div class="rsvp-going" role="radiogroup" aria-label="Attending">
+                <label><input type="radio" name="rs-g${i}" value="yes" checked><span><span class="rsvp-long">Joyfully </span>accepts</span></label>
+                <label><input type="radio" name="rs-g${i}" value="no"><span><span class="rsvp-long">Regretfully </span>declines</span></label>
+              </div>
+            </div>
             <div class="rsvp-field"><label for="rs-n${i}">Name</label>
               <input id="rs-n${i}" class="rsvp-name" type="text" value="${esc(name)}" placeholder="First and last name" autocomplete="${i === 0 ? "name" : "off"}" autocapitalize="words"></div>
             <div class="rsvp-field"><label for="rs-d${i}">Dietary requirements</label>
-              <input id="rs-d${i}" class="rsvp-diet" type="text" autocomplete="off" placeholder="${i === 0 ? "Allergies, vegetarian, anything we should know" : ""}"></div>
+              <input id="rs-d${i}" class="rsvp-diet" type="text" autocomplete="off" placeholder="e.g. vegetarian"></div>
           </fieldset>`).join("")}
-        ${invited && invited.length > 1 ? `<p class="rsvp-hint">If someone can't make it, just clear their name.</p>` : ""}
         <input class="rsvp-hp" type="text" tabindex="-1" autocomplete="off" aria-hidden="true">
         <div class="rsvp-actions">
           <button class="rsvp-send" type="submit">Send reply</button>
@@ -112,6 +118,12 @@ window.Invite = (() => {
     form.addEventListener("input", () => {
       form.querySelectorAll("[aria-invalid]").forEach(i => i.removeAttribute("aria-invalid"));
       say(""); confirmed = ""; send.textContent = "Send reply";
+      // Dietary requirements only matter for someone who's coming.
+      form.querySelectorAll(".rsvp-guest").forEach(fs => {
+        const no = fs.querySelector('.rsvp-going input[value="no"]').checked;
+        fs.classList.toggle("declined", no);
+        fs.querySelector(".rsvp-diet").disabled = no;
+      });
     });
 
     form.addEventListener("submit", async e => {
@@ -121,6 +133,8 @@ window.Invite = (() => {
         name: tidy(fs.querySelector(".rsvp-name").value),
         diet: tidy(fs.querySelector(".rsvp-diet").value),
         input: fs.querySelector(".rsvp-name"),
+        going: (fs.querySelector(".rsvp-going input:checked") || {}).value || "",
+        choice: fs.querySelector(".rsvp-going"),
       }));
       const coming = people.filter(p => p.name);
       if (!coming.length) {
@@ -140,7 +154,17 @@ window.Invite = (() => {
         }
       }
 
+      // Everyone named says whether they can come.
+      const undecided = coming.find(p => !p.going);
+      if (undecided) {
+        undecided.choice.setAttribute("aria-invalid", "true");
+        undecided.choice.querySelector("input").focus();
+        const first = undecided.name.split(" ")[0];
+        return say(`Please let us know if ${first} can make it.`, true);
+      }
+
       const names = coming.map(p => p.name);
+      const attending = coming.filter(p => p.going === "yes"), declining = coming.filter(p => p.going === "no");
 
       // Guest list: ask the guest to check a name we can't find, but let them send anyway.
       const found = await Promise.all(coming.map(p => onGuestList(p.name)));
@@ -155,13 +179,14 @@ window.Invite = (() => {
       }
 
       const payload = {
-        _subject: "Wedding RSVP: " + names.join(" and "),
+        _subject: "Wedding RSVP: " + names.join(" and ") + (attending.length ? declining.length ? " (some can't come)" : "" : " (can't come)"),
         _template: "table",
         _captcha: "false",
       };
       coming.forEach((p, i) => {
         payload[`Guest ${i + 1}`] = p.name;
-        payload[`Guest ${i + 1} dietaries`] = p.diet || "None";
+        payload[`Guest ${i + 1} attending`] = p.going === "yes" ? "Yes, joyfully accepts" : "No, regretfully declines";
+        payload[`Guest ${i + 1} dietaries`] = p.going === "yes" ? p.diet || "None" : "Not coming";
       });
       payload["Guest list check"] = found.includes(null) ? "Couldn't check in this browser"
         : missing.length ? "CHECK: not on the guest list: " + missing.map(p => p.name).join(", ")
@@ -172,7 +197,7 @@ window.Invite = (() => {
         const added = names.filter(n => !expected.includes(nameKey(n)));
         payload["Invitation"] = invited.join(", ");
         payload["Invitation check"] = !dropped.length && !added.length ? "Replied as invited"
-          : "CHECK: " + [dropped.length && "not coming: " + dropped.join(", "), added.length && "name changed or added: " + added.join(", ")].filter(Boolean).join("; ");
+          : "CHECK: " + [dropped.length && "left off the reply: " + dropped.join(", "), added.length && "name changed or added: " + added.join(", ")].filter(Boolean).join("; ");
       } else {
         payload["Invitation check"] = "Replied without a personal link";
       }
@@ -190,7 +215,10 @@ window.Invite = (() => {
         if (!res.ok || String(data.success) === "false") throw new Error(data.message || "Send failed");
         form.hidden = true;
         const thanks = el.querySelector(".rsvp-thanks");
-        thanks.querySelector("p").textContent = "Thank you, " + greetingFor(names) + ". We have your reply and can't wait to celebrate with you.";
+        thanks.querySelector("p").textContent = "Thank you, " + greetingFor(names) + ". " + (
+          !attending.length ? "We're sorry you can't be there, and we'll be thinking of you on the day."
+          : declining.length ? "We have your reply, and can't wait to celebrate with " + greetingFor(attending.map(p => p.name)) + "."
+          : "We have your reply and can't wait to celebrate with you.");
         thanks.hidden = false;
         thanks.querySelector("p").focus();
       } catch {

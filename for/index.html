@@ -232,7 +232,7 @@ h1 em{font-style:italic;padding:0 .04em}
 .rsvp{--line:rgba(250,248,236,.28);--error:#f2b29b}
 .rsvp .content{max-width:36rem;gap:1.1rem}
 .rsvp .eyebrow,.rsvp h2 em{color:var(--pear)}
-.rsvp-form{display:grid;gap:1.4rem;margin-top:.4rem}
+.rsvp-form{display:grid;gap:1.4rem;margin-top:.9rem}
 .rsvp-guest{border:0;margin:0;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:.9rem 1.25rem;min-width:0}
 .rsvp-guest legend{padding:0;margin-bottom:.8rem;font:500 .68rem/1 var(--body);letter-spacing:.3em;text-transform:uppercase;color:var(--pear)}
 .rsvp-guest legend span{letter-spacing:.06em;text-transform:none;font-weight:300;font-size:.82rem;margin-left:.4rem;opacity:.8}
@@ -244,6 +244,25 @@ h1 em{font-style:italic;padding:0 .04em}
 .rsvp-form input:focus,.rsvp-form textarea:focus{outline:0;border-bottom-color:var(--pear);box-shadow:0 1px 0 var(--pear)}
 .rsvp-form [aria-invalid="true"]{border-bottom-color:var(--error)}
 .rsvp-hint{font-size:.88rem;opacity:.8;margin-top:-.5rem}
+.rsvp-guest legend{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.rsvp-top{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.5rem 1rem}
+.rsvp-label{font:500 .68rem/1 var(--body);letter-spacing:.3em;text-transform:uppercase;color:var(--pear)}
+.rsvp-label span{letter-spacing:.06em;text-transform:none;font-weight:300;font-size:.82rem;margin-left:.4rem;opacity:.8}
+/* Accept or decline: quiet small capitals with a tick and a cross, the chosen one underlined in pear.
+   Everyone starts on "accepts" (set in shared/invite.js). */
+.rsvp-going{display:flex;gap:1.3rem}
+.rsvp-going label{position:relative;cursor:pointer}
+.rsvp-going input{position:absolute;opacity:0;width:1px;height:1px}
+.rsvp-going label > span{display:block;padding:.35rem 0;border-bottom:1px solid transparent;opacity:.7;
+  font:500 .62rem/1 var(--body);letter-spacing:.18em;text-transform:uppercase;white-space:nowrap;transition:opacity .25s,color .25s,border-color .25s}
+.rsvp-going label:first-child > span::before{content:"\2713\00a0\00a0"}
+.rsvp-going label:last-child > span::before{content:"\2715\00a0\00a0"}
+@media (max-width:520px){.rsvp-long{display:none}}
+.rsvp-going label:hover > span{opacity:1}
+.rsvp-going input:focus-visible + span{outline:2px solid var(--pear);outline-offset:3px}
+.rsvp-going input:checked + span{opacity:1;color:var(--pear);border-bottom-color:var(--pear)}
+.rsvp-going[aria-invalid="true"] label > span{opacity:1;border-bottom-color:var(--error)}
+.rsvp-guest.declined .rsvp-diet{opacity:.35}
 .rsvp-hp{position:absolute;left:-9999px;width:1px;height:1px;opacity:0}
 .rsvp-actions{display:flex;flex-wrap:wrap;align-items:center;gap:1rem 1.5rem}
 .rsvp-send{border:0;border-radius:999px;padding:1.05rem 2.6rem;cursor:pointer;color:var(--forest);background:var(--cream);
@@ -253,6 +272,7 @@ h1 em{font-style:italic;padding:0 .04em}
 .rsvp-send[disabled]{opacity:.55;cursor:wait}
 .rsvp-status{font-size:.9rem;min-height:1.5em;flex:1 1 14rem}
 .rsvp-status.bad{color:var(--error)}
+.rsvp-status:empty{min-height:0}
 .rsvp-thanks{display:grid;gap:1rem;padding:1rem 0}
 .rsvp-thanks p:first-child{font-family:var(--display);font-size:1.5rem;line-height:1.35}
 .rsvp-small{font-size:.86rem;opacity:.8}
@@ -262,15 +282,23 @@ h1 em{font-style:italic;padding:0 .04em}
   .rsvp-guest{grid-template-columns:1fr}
   /* Phones: a tighter RSVP panel, so the Send reply button sits on screen in Safari without scrolling. */
   .rsvp .content{justify-content:flex-start;padding-top:5.2rem;gap:.75rem}
+  /* Centre the form in any spare height (taller phones) without ever pushing Send reply off a short screen:
+     auto margins share out leftover space and shrink to nothing when there is none. */
+  .rsvp .content > .eyebrow{margin-top:auto}
+  .rsvp #rsvp-box{margin-bottom:auto}
   .rsvp h2{font-size:2rem;line-height:1.05}
   .rsvp .fine{font-size:.85rem;line-height:1.5}
-  .rsvp-form{gap:1rem;margin-top:.1rem}
+  .rsvp-form{gap:1rem;margin-top:.65rem}
   .rsvp-guest{gap:.45rem}
-  .rsvp-guest legend{margin-bottom:.35rem}
   .rsvp-form input{padding:.25rem 0 .35rem}
   .rsvp-hint{margin-top:-.4rem;font-size:.82rem}
   .rsvp-actions{gap:.6rem 1.2rem}
   .rsvp-send{padding:.9rem 2.2rem}
+}
+@media (max-width:520px) and (max-height:700px){
+  /* Most phones: with the accept or decline choice the form is taller, so the closing
+     "Rachel & Glenn / 20 . 02 . 27" line goes, keeping the whole panel on one screen. */
+  .rsvp .foot{display:none}
 }
 @media (max-width:520px) and (max-height:620px){
   /* Small phones such as the iPhone SE: drop the RSVP label above the heading and tighten further. */
@@ -354,7 +382,7 @@ h1 em{font-style:italic;padding:0 .04em}
       <h2 class="reveal" style="--d:1">Join us <em>as we say ‘I do’</em></h2>
       <hr class="rule reveal" style="--d:2">
       <p class="letter reveal" style="--d:3">Ten wonderful years, two beautiful little boys, and one much-renovated home later, we’re finally getting married!</p>
-      <p class="letter reveal" style="--d:3">We would love for you to join us as we exchange vows and celebrate with the people we love most, sharing an evening of love, laughter, and lasting memories.</p>
+      <p class="letter reveal" style="--d:3">We would love you to join us as we exchange vows and celebrate with the people we love most, sharing an evening of love, laughter, and lasting memories.</p>
       <p class="sign reveal" style="--d:4">With love,<br>Rachel &amp; Glenn</p>
     </div>
   </section>
@@ -383,7 +411,7 @@ h1 em{font-style:italic;padding:0 .04em}
       <p class="eyebrow reveal" style="--d:0">The Place</p>
       <h2 class="reveal" style="--d:1">Jackalope, <em>Merricks North</em></h2>
       <hr class="rule reveal" style="--d:2">
-      <p class="letter reveal" style="--d:3">We're marrying on a terrace overlooking the vines on the Mornington Peninsula, about an hour's drive from Melbourne. The ceremony and the celebration are all in one place, so once you arrive, the only thing left to do is be with us.</p>
+      <p class="letter reveal" style="--d:3">We're marrying on a terrace overlooking the vines on the Mornington Peninsula, about an hour's drive from Melbourne. The ceremony and the celebration are all in one place, so once you arrive, the only thing left to do is celebrate with us.</p>
       <p class="addr reveal" style="--d:4">166 Balnarring Road<br>Merricks North, Victoria 3926</p>
       <a class="link reveal" style="--d:5" href="https://www.google.com/maps/search/?api=1&query=Jackalope+Hotel+166+Balnarring+Road+Merricks+North+VIC" target="_blank" rel="noopener">Open in Maps</a>
     </div>

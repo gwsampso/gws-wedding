@@ -50,6 +50,7 @@ The form is built by `shared/invite.js`. Make a personal link for each household
 Every reply is checked against the guest list:
 
 - **Name rules:** each guest needs a first name and a surname of at least two letters ("Tim" or "Tim M" gets a friendly prompt to add a surname). Dietary requirements are optional.
+- **Coming or not:** each guest has "Joyfully accepts" or "Regretfully declines" ("Accepts" / "Declines" on phones) as quiet ✓ and ✕ choices, starting on accepts, so someone who can't come just taps declines. Dietary requirements are greyed out for anyone declining. The reply email has each guest's answer, and the subject line ends "(can't come)" or "(some can't come)" when anyone declines. The thank-you message changes to match.
 - **On the list?** If a name isn't on the guest list, the guest is asked to check the spelling and can then tap **Send anyway**. Matching ignores capitals, accents, spaces and punctuation, accepts either first name and either surname from the list, and skips middle names, so "rachel o’dwyer", "Rachel Anne O'Dwyer" and "Melissa van der ploeg" all match.
 - **What the email says:** **Guest list check** ("All on the guest list", or "CHECK: not on the guest list: ..."), and **Invitation check** ("Replied as invited", what changed from the personal link, or "Replied without a personal link").
 
@@ -248,7 +249,7 @@ Two different takes on the invitation, both in the classic site's black and bras
 
 The main site, D and E greet each guest by name and fill in their RSVP when opened from a personal link (`…/gws-wedding/?to=…`). Make the links at **`/gws-wedding/links/`**: paste one household per line (`Mark Sampson, Cheryl Sampson`), optionally followed by `| Greeting`. It gives you a link and a ready-to-send message for each household, plus a CSV of them all.
 
-A plain link without `?to=` still works and greets "Our family & friends". Replies arrive in the RSVP inbox with **Invitation** (who the link was for), **Invitation check**, which flags anyone who cleared their name ("not coming") or changed it, and **Guest list check** (see [RSVP and personal links](#rsvp-and-personal-links)).
+A plain link without `?to=` still works and greets "Our family & friends". Replies arrive in the RSVP inbox with **Invitation** (who the link was for), **Invitation check**, which flags any name left off the reply or changed, and **Guest list check** (see [RSVP and personal links](#rsvp-and-personal-links)).
 
 The shared code for the links and the form is `shared/invite.js`.
 
