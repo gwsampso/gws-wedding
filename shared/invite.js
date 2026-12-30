@@ -33,6 +33,21 @@ window.Invite = (() => {
   // "rachel o’dwyer" and "Rachel ODwyer" all match, as do "Mel van der Pleog" and "Mel Van-der-Pleog".
   const nameKey = s => String(s || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]/g, "");
 
+  // Guests who go by their surname alone: a scrambled code of the full name, so no name is in this file.
+  // Their links greet them, and fill in the form, with just the surname, including links already sent.
+  const GOES_BY_SURNAME = ["437e836b"];
+  const scramble = s => {
+    let h = 2166136261;
+    for (const c of s) h = Math.imul(h ^ c.charCodeAt(0), 16777619);
+    return (h >>> 0).toString(16).padStart(8, "0");
+  };
+  const knownAs = name => GOES_BY_SURNAME.includes(scramble(nameKey(name))) ? name.split(" ").pop() : name;
+  // The same person: names match, or one is just the other's surname (for a guest who goes by it).
+  const samePerson = (a, b) => {
+    const last = n => nameKey(n.split(" ").pop());
+    return nameKey(a) === nameKey(b) || ((!a.includes(" ") || !b.includes(" ")) && last(a) === last(b));
+  };
+
   /* ---------- guest list ---------- */
   const sha = async text => {
     const bytes = new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(text)));
@@ -45,6 +60,7 @@ window.Invite = (() => {
     const list = window.GUEST_KEYS;
     if (!list || !window.crypto || !crypto.subtle) return null;
     const parts = tidy(name).split(" ").map(nameKey).filter(Boolean);
+    if (parts.length === 1) return list.codes.includes(await sha(list.salt + parts[0]));   // goes by one name
     for (let j = 1; j < parts.length; j++)
       for (let k = j; k < parts.length; k++)
         if (list.codes.includes(await sha(list.salt + parts.slice(0, j).join("") + parts.slice(k).join("")))) return true;
@@ -71,7 +87,7 @@ window.Invite = (() => {
     if (!token) return null;
     try {
       const data = JSON.parse(fromB64(token));
-      const names = (Array.isArray(data.n) ? data.n : []).map(tidy).filter(Boolean).slice(0, CONFIG.maxGuests);
+      const names = (Array.isArray(data.n) ? data.n : []).map(tidy).filter(Boolean).slice(0, CONFIG.maxGuests).map(knownAs);
       if (!names.length) return null;
       return { names, greeting: tidy(data.g).slice(0, 80) || greetingFor(names) };
     } catch {
@@ -141,8 +157,10 @@ window.Invite = (() => {
         people[0].input.setAttribute("aria-invalid", "true"); people[0].input.focus();
         return say("Please enter at least one name.", true);
       }
-      // Every name needs a surname of at least two letters, so "Tim" or "Tim M" can be told apart.
+      // Every name needs a surname of at least two letters, so "Tim" or "Tim M" can be told apart,
+      // except a guest who goes by one name.
       for (const p of coming) {
+        if (!p.name.includes(" ") && ((invited || []).some(n => nameKey(n) === nameKey(p.name)) || await onGuestList(p.name))) continue;
         const parts = p.name.split(" ").filter(w => nameKey(w));
         const first = parts[0] ? parts[0].charAt(0).toUpperCase() + parts[0].slice(1) : "";
         let msg = "";
@@ -192,9 +210,8 @@ window.Invite = (() => {
         : missing.length ? "CHECK: not on the guest list: " + missing.map(p => p.name).join(", ")
         : (coming.length > 1 ? "All on the guest list" : "On the guest list");
       if (invited) {
-        const sent = names.map(nameKey), expected = invited.map(nameKey);
-        const dropped = invited.filter(n => !sent.includes(nameKey(n)));
-        const added = names.filter(n => !expected.includes(nameKey(n)));
+        const dropped = invited.filter(n => !names.some(m => samePerson(n, m)));
+        const added = names.filter(n => !invited.some(m => samePerson(n, m)));
         payload["Invitation"] = invited.join(", ");
         payload["Invitation check"] = !dropped.length && !added.length ? "Replied as invited"
           : "CHECK: " + [dropped.length && "left off the reply: " + dropped.join(", "), added.length && "name changed or added: " + added.join(", ")].filter(Boolean).join("; ");
