@@ -49,6 +49,7 @@ The form is built by `shared/invite.js`. Make a personal link for each household
 
 Every reply is checked against the guest list:
 
+- **If the email service (FormSubmit) is down:** the form tries twice, then offers the guest's reply as a ready-written text message, or to copy, so they can send it to Rachel or Glenn themselves.
 - **Name rules:** each guest needs a first name and a surname of at least two letters ("Tim" or "Tim M" gets a friendly prompt to add a surname). A guest who goes by their surname alone is the exception: put the surname under "Other First" in the guest list as well, and add their code to `GOES_BY_SURNAME` in `shared/invite.js`. Their link then greets them, and fills in the form, with just that name. Dietary requirements are optional.
 - **Coming or not:** each guest has "Joyfully accepts" or "Regretfully declines" ("Accepts" / "Declines" on phones) as quiet ✓ and ✕ choices, starting on accepts, so someone who can't come just taps declines. Dietary requirements are greyed out for anyone declining. The reply email has each guest's answer, and the subject line ends "(can't come)" or "(some can't come)" when anyone declines. The thank-you message changes to match.
 - **On the list?** If a name isn't on the guest list, the guest is asked to check the spelling and can then tap **Send anyway**. Matching ignores capitals, accents, spaces and punctuation, accepts either first name and either surname from the list, and skips middle names, so "rachel o’dwyer", "Rachel Anne O'Dwyer" and "Melissa van der ploeg" all match.
