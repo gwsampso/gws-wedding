@@ -6,12 +6,14 @@
    Guest list: every reply is checked against shared/guest-keys.js, which
    holds only scrambled codes of the invited names (built by
    tools/build_guest_keys.py), never the names themselves.
-   RSVP: one form, emailed through FormSubmit in the same layout as the
-   main site's replies.
+   RSVP: one form, emailed through Web3Forms, then FormSubmit if that
+   fails, then offered to the guest as a ready-written text message.
    ===================================================================== */
 window.Invite = (() => {
   const CONFIG = {
-    // FormSubmit alias for the RSVP inbox (keeps the real address off the site).
+    // Web3Forms access key: public by design, it can only send replies to the RSVP inbox.
+    web3Key: "bd07bcfe-b44f-4420-9ea3-3a5a6a3524a7",
+    // FormSubmit alias for the same inbox, used if Web3Forms fails (keeps the real address off the site).
     formId: "4ac5529b5dc45779b253178f1421c56a",
     rsvpBy: "Friday 15 January 2027",
     maxGuests: 8,
@@ -143,26 +145,30 @@ window.Invite = (() => {
       try { await navigator.clipboard.writeText(replyText); copyBtn.textContent = "Copied"; }
       catch { window.prompt("Copy your reply:", replyText); }
     });
-    // Tries twice, waiting up to 20 seconds each time. A timeout isn't retried, as that reply may have arrived.
+    // Sends the reply through Web3Forms, or FormSubmit if that fails. Each gets 12 seconds. If the first
+    // is only slow, the same reply could arrive from both, which is better than losing it.
+    async function sendVia(url, body) {
+      const ctl = new AbortController(), timer = setTimeout(() => ctl.abort(), 12000);
+      try {
+        const res = await fetch(url, {
+          method: "POST",
+          headers: { "Content-Type": "application/json", Accept: "application/json" },
+          body: JSON.stringify(body),
+          signal: ctl.signal,
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok || String(data.success) !== "true") throw new Error(data.message || "Send failed");
+      } finally {
+        clearTimeout(timer);
+      }
+    }
     async function post(payload) {
-      for (let attempt = 1; ; attempt++) {
-        const ctl = new AbortController(), timer = setTimeout(() => ctl.abort(), 20000);
-        try {
-          const res = await fetch("https://formsubmit.co/ajax/" + CONFIG.formId, {
-            method: "POST",
-            headers: { "Content-Type": "application/json", Accept: "application/json" },
-            body: JSON.stringify(payload),
-            signal: ctl.signal,
-          });
-          const data = await res.json().catch(() => ({}));
-          if (!res.ok || String(data.success) !== "true") throw new Error(data.message || "Send failed");
-          return;
-        } catch (err) {
-          if (attempt > 1 || ctl.signal.aborted) throw err;
-          await new Promise(r => setTimeout(r, 1500));
-        } finally {
-          clearTimeout(timer);
-        }
+      const { _subject, _template, _captcha, ...fields } = payload;
+      try {
+        await sendVia("https://api.web3forms.com/submit",
+          { access_key: CONFIG.web3Key, subject: _subject, from_name: "Wedding RSVP", ...fields, "Sent through": "Web3Forms" });
+      } catch {
+        await sendVia("https://formsubmit.co/ajax/" + CONFIG.formId, { ...payload, "Sent through": "FormSubmit (backup)" });
       }
     }
     let confirmed = "";   // names the guest chose to send even though they aren't on the list
