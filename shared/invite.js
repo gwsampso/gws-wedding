@@ -6,12 +6,14 @@
    Guest list: every reply is checked against shared/guest-keys.js, which
    holds only scrambled codes of the invited names (built by
    tools/build_guest_keys.py), never the names themselves.
-   RSVP: one form, emailed through FormSubmit in the same layout as the
-   main site's replies.
+   RSVP: one form, emailed through Web3Forms, then FormSubmit if that
+   fails, then offered to the guest as a ready-written text message.
    ===================================================================== */
 window.Invite = (() => {
   const CONFIG = {
-    // FormSubmit alias for the RSVP inbox (keeps the real address off the site).
+    // Web3Forms access key: public by design, it can only send replies to the RSVP inbox.
+    web3Key: "bd07bcfe-b44f-4420-9ea3-3a5a6a3524a7",
+    // FormSubmit alias for the same inbox, used if Web3Forms fails (keeps the real address off the site).
     formId: "4ac5529b5dc45779b253178f1421c56a",
     rsvpBy: "Friday 15 January 2027",
     maxGuests: 8,
@@ -124,16 +126,55 @@ window.Invite = (() => {
           <button class="rsvp-send" type="submit">Send reply</button>
           <p class="rsvp-status" role="status" aria-live="polite"></p>
         </div>
+        <p class="rsvp-backup" hidden><a>Text us your reply</a><button type="button">Copy it</button></p>
       </form>
       <div class="rsvp-thanks" hidden><p tabindex="-1"></p>
         <p class="rsvp-small">Need to change something? Just let Rachel or Glenn know.</p></div>`;
 
     const form = el.querySelector("form"), status = el.querySelector(".rsvp-status"), send = el.querySelector(".rsvp-send");
     const say = (msg, bad) => { status.textContent = msg; status.classList.toggle("bad", !!bad); };
+    // Backup for when the email service is down: the reply as a ready-written text, for the guest to send
+    // to Rachel or Glenn from their own phone (no number is on the site).
+    const backup = el.querySelector(".rsvp-backup"), textLink = backup.querySelector("a"), copyBtn = backup.querySelector("button");
+    backup.style.cssText = "margin:0;gap:1.6rem;flex-wrap:wrap;align-items:center";
+    [textLink, copyBtn].forEach(b => { b.style.cssText = "font:inherit;color:inherit;background:none;border:0;padding:.35rem 0;cursor:pointer;text-decoration:underline;text-underline-offset:.3em"; });
+    const showBackup = on => { backup.hidden = !on; backup.style.display = on ? "flex" : "none"; };
+    showBackup(false);
+    let replyText = "";
+    copyBtn.addEventListener("click", async () => {
+      try { await navigator.clipboard.writeText(replyText); copyBtn.textContent = "Copied"; }
+      catch { window.prompt("Copy your reply:", replyText); }
+    });
+    // Sends the reply through Web3Forms, or FormSubmit if that fails. Each gets 12 seconds. If the first
+    // is only slow, the same reply could arrive from both, which is better than losing it.
+    async function sendVia(url, body) {
+      const ctl = new AbortController(), timer = setTimeout(() => ctl.abort(), 12000);
+      try {
+        const res = await fetch(url, {
+          method: "POST",
+          headers: { "Content-Type": "application/json", Accept: "application/json" },
+          body: JSON.stringify(body),
+          signal: ctl.signal,
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok || String(data.success) !== "true") throw new Error(data.message || "Send failed");
+      } finally {
+        clearTimeout(timer);
+      }
+    }
+    async function post(payload) {
+      const { _subject, _template, _captcha, ...fields } = payload;
+      try {
+        await sendVia("https://api.web3forms.com/submit",
+          { access_key: CONFIG.web3Key, subject: _subject, from_name: "Wedding RSVP", ...fields, "Sent through": "Web3Forms" });
+      } catch {
+        await sendVia("https://formsubmit.co/ajax/" + CONFIG.formId, { ...payload, "Sent through": "FormSubmit (backup)" });
+      }
+    }
     let confirmed = "";   // names the guest chose to send even though they aren't on the list
     form.addEventListener("input", () => {
       form.querySelectorAll("[aria-invalid]").forEach(i => i.removeAttribute("aria-invalid"));
-      say(""); confirmed = ""; send.textContent = "Send reply";
+      say(""); showBackup(false); confirmed = ""; send.textContent = "Send reply";
       // Dietary requirements only matter for someone who's coming.
       form.querySelectorAll(".rsvp-guest").forEach(fs => {
         const no = fs.querySelector('.rsvp-going input[value="no"]').checked;
@@ -221,15 +262,9 @@ window.Invite = (() => {
       payload["Version"] = version;
       payload["Received"] = new Date().toLocaleString("en-AU", { timeZone: "Australia/Melbourne", dateStyle: "full", timeStyle: "short" });
 
-      send.disabled = true; say("Sending your reply…");
+      send.disabled = true; showBackup(false); say("Sending your reply…");
       try {
-        const res = await fetch("https://formsubmit.co/ajax/" + CONFIG.formId, {
-          method: "POST",
-          headers: { "Content-Type": "application/json", Accept: "application/json" },
-          body: JSON.stringify(payload),
-        });
-        const data = await res.json().catch(() => ({}));
-        if (!res.ok || String(data.success) === "false") throw new Error(data.message || "Send failed");
+        await post(payload);
         form.hidden = true;
         const thanks = el.querySelector(".rsvp-thanks");
         thanks.querySelector("p").textContent = "Thank you, " + greetingFor(names) + ". " + (
@@ -240,7 +275,14 @@ window.Invite = (() => {
         thanks.querySelector("p").focus();
       } catch {
         send.disabled = false;
-        say("Sorry, your reply didn't send. Please try again in a moment, or message Rachel or Glenn directly.", true);
+        send.textContent = "Try again";
+        replyText = "RSVP for Rachel & Glenn's wedding\n" + coming.map(p =>
+          p.name + ": " + (p.going === "yes" ? "accepts" + (p.diet ? ", dietary: " + p.diet : "") : "can't make it")).join("\n");
+        textLink.href = "sms:?&body=" + encodeURIComponent(replyText);
+        copyBtn.textContent = "Copy it";
+        showBackup(true);
+        say("Sorry, our RSVP service isn't responding. Your reply is ready to text to Rachel or Glenn instead.", true);
+        backup.scrollIntoView({ block: "nearest" });   // small phones: it can start below the screen
       }
     });
   }
